@@ -894,6 +894,7 @@
   --taliya-surface-product-control: rgba(255, 255, 255, 0.74);
   --taliya-surface-product-row: rgba(255, 255, 255, 0.48);
   --taliya-surface-product-row-hover: var(--taliya-surface-field-disabled);
+  --taliya-surface-modal: var(--taliya-raw-white);
   --taliya-surface-card: rgba(255, 255, 255, 0.86);
   --taliya-surface-card-hover: rgba(255, 255, 255, 0.96);
   --taliya-surface-control: rgba(255, 255, 255, 0.82);
@@ -3454,6 +3455,10 @@
   --taliya-control-drawer-section-compact-gap: 8px;
   --taliya-control-drawer-section-subtle-padding: 12px;
   --taliya-control-drawer-section-divided-padding-top: 16px;
+  --taliya-control-modal-layer-backdrop: 80;
+  --taliya-control-modal-layer-content: 81;
+  --taliya-control-floating-layer: 90;
+  --taliya-control-tooltip-layer: 100;
   --taliya-control-modal-width-sm: 184px;
   --taliya-control-modal-width-md: 216px;
   --taliya-control-modal-width-lg: 560px;

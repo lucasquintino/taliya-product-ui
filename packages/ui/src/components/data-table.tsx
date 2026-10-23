@@ -219,10 +219,10 @@ export function TablePagination({
       {itemsPerPageValue !== undefined ? (
         <div className="tl-table-pagination__page-size">
           <span>{itemsPerPageLabel}</span>
-          <button aria-label={itemsPerPageButtonLabel} onClick={onItemsPerPageClick} type="button">
+          {onItemsPerPageClick ? <button aria-label={itemsPerPageButtonLabel} onClick={onItemsPerPageClick} type="button">
             {itemsPerPageValue}
             <Icon name="chevronDown" size={14} />
-          </button>
+          </button> : <span>{itemsPerPageValue}</span>}
         </div>
       ) : null}
       <div className="tl-table-pagination__controls">

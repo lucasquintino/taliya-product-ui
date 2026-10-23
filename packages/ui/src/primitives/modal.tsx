@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useId, useRef } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { cn, Icon, type IconName } from "../foundation.js";
 import { IconButton } from "./button.js";
@@ -44,7 +44,8 @@ export function Modal({
   ...props
 }: ModalProps) {
   const descriptionId = useId();
-  const accessibleDescription = description ?? (typeof title === "string" ? `ConteÃƒÂºdo de ${title}.` : "ConteÃƒÂºdo do diÃƒÂ¡logo.");
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const accessibleDescription = description ?? (typeof title === "string" ? `Conteúdo de ${title}.` : "Conteúdo do diálogo.");
 
   if (inline) {
     if (open === false) return null;
@@ -91,9 +92,17 @@ export function Modal({
           className={cn("tl-modal", `tl-modal--${variant}`, `tl-modal--${size}`, alert && "tl-modal--alert", className)}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
             (event.currentTarget as HTMLElement).focus({ preventScroll: true });
           }}
+          onCloseAutoFocus={(event) => {
+            if (!trigger && previousFocus.current?.isConnected) {
+              event.preventDefault();
+              previousFocus.current.focus({ preventScroll: true });
+            }
+          }}
           onEscapeKeyDown={(event) => {
+            event.stopPropagation();
             if (!dismissible) event.preventDefault();
           }}
           onPointerDownOutside={(event) => {

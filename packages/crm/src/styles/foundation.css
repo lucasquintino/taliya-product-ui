@@ -4496,7 +4496,9 @@ button.tcrm-kanban-card:disabled {
 .tcrm-kanban-card__facts dt {
   color: var(--taliya-color-crm-kanban-muted);
   font-weight: var(--taliya-control-crm-before-after-diff-title-weight);
-  white-space: nowrap;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .tcrm-kanban-card__facts dd {

@@ -1,6 +1,7 @@
 import type { TokenRecord } from "./types.js";
 
 export const surfaceTokens = {
+  "surface.modal": "var(--taliya-raw-white)",
   "surface.app": "#E4E4E4",
   "surface.app-cool": "#E4E6EA",
   "surface.canvas": "rgba(244, 245, 247, 0.82)",

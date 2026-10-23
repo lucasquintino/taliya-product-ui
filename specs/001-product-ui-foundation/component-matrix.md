@@ -358,3 +358,8 @@
 5. **Agent panel confusion**: setup assistant label can appear in support/flow/usage contexts.
 6. **Finance boundary drift**: Financeiro do studio and Billing Taliya can mix.
 7. **Internal/studio leakage**: internal tenant/security controls can appear in customer CRM.
+
+
+### 2026-10-23 scoped Internal correction
+
+Modal, TablePagination and KanbanCard retain the anatomy and isolated stories above. Functional layering, keyboard/focus, fixed page-size and label-wrap corrections use official tokens/components; [diagnostic, probes and pass/fail matrix](../../docs/internal-exploratory-remediation.md). Consumer verification passed within local mock scope; renewed canonical1:1 certification is pending, not inferred from tests/build.

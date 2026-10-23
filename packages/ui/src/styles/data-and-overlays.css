@@ -274,13 +274,19 @@
 @media (max-width: 640px) {
   .tl-table-pagination {
     align-items: flex-start;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tl-table-pagination__controls {
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr) auto;
     justify-content: flex-start;
     margin-left: 0;
+    width: 100%;
+  }
+
+  .tl-table-pagination__status {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -663,6 +669,7 @@
 }
 
 .tl-modal-backdrop {
+  z-index: var(--taliya-control-modal-layer-backdrop);
   align-items: center;
   display: flex;
   justify-content: center;
@@ -685,8 +692,12 @@
   position: fixed;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 100%;
-  z-index: 41;
+  width: calc(100% - var(--taliya-space-8));
+  z-index: var(--taliya-control-modal-layer-content);
+}
+
+.tl-modal:not(.tl-modal--inline) {
+  background: var(--taliya-surface-modal);
 }
 
 .tl-modal--sm {
@@ -698,7 +709,7 @@
 }
 
 .tl-modal--lg {
-  max-width: min(var(--taliya-control-modal-width-lg), calc(var(--taliya-control-certified-css-017) - var(--taliya-space-8)));
+  max-width: var(--taliya-control-modal-width-lg);
 }
 
 .tl-modal--inline {
@@ -815,7 +826,7 @@
   position: relative;
   inset: auto;
   transform: none;
-  z-index: 50;
+  z-index: var(--taliya-control-floating-layer);
 }
 
 .tl-popover__content--inline {
@@ -890,7 +901,7 @@
   inset: auto;
   text-align: left;
   transform: none;
-  z-index: 55;
+  z-index: var(--taliya-control-tooltip-layer);
 }
 
 .tl-tooltip__disabled-trigger {

@@ -1244,7 +1244,7 @@
   min-width: var(--radix-select-trigger-width);
   overflow: hidden;
   padding: var(--taliya-space-1);
-  z-index: 60;
+  z-index: var(--taliya-control-floating-layer);
 }
 
 .tl-select-viewport {
@@ -1300,7 +1300,7 @@
   min-width: max(var(--radix-popover-trigger-width), var(--taliya-control-filter-bar-field-basis));
   overflow: hidden;
   padding: var(--taliya-space-1) 0;
-  z-index: 70;
+  z-index: var(--taliya-control-floating-layer);
 }
 
 .tl-filter-select__popup:focus {
