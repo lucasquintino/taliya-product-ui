@@ -1063,6 +1063,8 @@ export const controlTokens = {
   "control.drawer.section.compact-gap": "8px",
   "control.drawer.section.subtle.padding": "12px",
   "control.drawer.section.divided.padding-top": "16px",
+  "control.drawer.layer.backdrop": "72",
+  "control.drawer.layer.content": "73",
   "control.modal.layer.backdrop": "80",
   "control.modal.layer.content": "81",
   "control.floating.layer": "90",

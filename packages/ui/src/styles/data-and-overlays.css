@@ -508,11 +508,11 @@
 }
 
 .tl-drawer-overlay {
-  z-index: 40;
+  z-index: var(--taliya-control-drawer-layer-backdrop);
 }
 
 .tl-drawer {
-  background: var(--taliya-surface-card-hover);
+  background: var(--taliya-surface-product-drawer);
   border-left: var(--taliya-border-width-default) solid var(--taliya-border-color-default);
   box-sizing: border-box;
   box-shadow: var(--taliya-shadow-overlay);
@@ -525,7 +525,7 @@
   right: 0;
   top: 0;
   width: min(var(--taliya-control-drawer-width-md), 100vw);
-  z-index: 41;
+  z-index: var(--taliya-control-drawer-layer-content);
 }
 
 .tl-drawer:focus,

@@ -3455,6 +3455,8 @@
   --taliya-control-drawer-section-compact-gap: 8px;
   --taliya-control-drawer-section-subtle-padding: 12px;
   --taliya-control-drawer-section-divided-padding-top: 16px;
+  --taliya-control-drawer-layer-backdrop: 72;
+  --taliya-control-drawer-layer-content: 73;
   --taliya-control-modal-layer-backdrop: 80;
   --taliya-control-modal-layer-content: 81;
   --taliya-control-floating-layer: 90;
