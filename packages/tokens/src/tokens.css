@@ -5148,6 +5148,12 @@
   --taliya-type-page-title-line-height: calc(clamp(28px, 2.6vw, 38px) * 1.04);
   --taliya-type-page-title-weight: 600;
   --taliya-type-page-title-tracking: -0.025em;
+  --taliya-control-crm-task-table-row-height: var(--taliya-density-row-default-height);
+  --taliya-control-crm-task-table-header-height: 42px;
+  --taliya-control-crm-task-table-text-size: 13.5px;
+  --taliya-control-crm-task-table-header-size: var(--taliya-type-small-size);
+  --taliya-control-crm-task-table-cell-padding-x: 14px;
+  --taliya-control-crm-task-table-text-line-height: 19.575px;
   --taliya-type-body-weight: 500;
   --taliya-type-body-line-height: 20.3px;
   --taliya-color-text-primary: #121212;

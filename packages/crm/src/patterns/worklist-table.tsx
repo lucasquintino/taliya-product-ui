@@ -1,12 +1,15 @@
 /** Reusable CRM worklist table with explicit loading, empty, blocked, and sort states. */
 import React from "react";
 import {
+  Checkbox,
   DataTable,
   EmptyState,
+  IconButton,
   InlineAlert,
   LoadingState,
   Panel,
   PanelHeader,
+  Select,
   TablePagination,
   cn
 } from "@taliya/ui";
@@ -47,6 +50,13 @@ export interface CrmWorklistTableProps<T extends { id: string }> extends Omit<Re
   headingDescription?: React.ReactNode;
   loadingTitle?: string;
   minTableWidth?: React.CSSProperties["minWidth"];
+  /** Opt-in narrow cards; preserves the configured fields and shared sort/page state. */
+  mobileLayout?: {
+    primaryKey: keyof T | string;
+    visibleKeys?: Array<keyof T | string>;
+    rowLabel?: (row: T) => string;
+    openLabel?: string;
+  };
   onRowSelect?: (row: T) => void;
   onSelectionChange?: (rowId: string, selected: boolean) => void;
   pageSizeLabel?: string;
@@ -83,6 +93,7 @@ export function CrmWorklistTable<T extends { id: string }>({
   headingDescription,
   loadingTitle = "Carregando lista",
   minTableWidth = "var(--taliya-control-table-min-width)",
+  mobileLayout,
   onRowSelect,
   onSelectionChange,
   pageSizeLabel,
@@ -115,7 +126,28 @@ export function CrmWorklistTable<T extends { id: string }>({
     });
   }, [activeSort, columns, rows, state]);
 
-  const handleSortChange = (nextSort: DataTableSortState) => {
+  const recordsId = React.useId();
+  const primaryColumn = columns.find(column => column.key === mobileLayout?.primaryKey) ?? columns[0];
+  const sortOptions = columns.filter(column => column.sortable).flatMap(column =>
+    (["ascending", "descending"] as const).map(direction => ({
+      value: `${direction}:${String(column.key)}`,
+      label: `${typeof column.header === "string" ? column.header : String(column.key)} · ${direction === "ascending" ? "crescente" : "decrescente"}`,
+      sort: { key: String(column.key), direction }
+    }))
+  );
+  const cardFields = columns.filter(column => column !== primaryColumn);
+  const visibleKeys = mobileLayout?.visibleKeys;
+  const primaryFields = visibleKeys ? cardFields.filter(column => visibleKeys.includes(column.key)) : cardFields;
+  const extraFields = cardFields.filter(column => !primaryFields.includes(column));
+  const defaultRowAction = mobileLayout && onRowSelect ? (row: T) => <IconButton
+    icon="chevronRight"
+    label={mobileLayout.rowLabel?.(row) ?? `${mobileLayout.openLabel ?? "Abrir registro"} ${String(row[mobileLayout.primaryKey as keyof T] ?? row.id)}`}
+    disabled={controlsDisabled}
+    onClick={() => onRowSelect(row)}
+    variant="ghost"
+  /> : undefined;
+  const handleSortChange = (nextSort: DataTableSortState | undefined) => {
+    if (controlsDisabled) return;
     if (sort === undefined) setInternalSort(nextSort);
     onSortChange?.(nextSort);
   };
@@ -124,7 +156,7 @@ export function CrmWorklistTable<T extends { id: string }>({
     <Panel
       aria-busy={isLoading || undefined}
       aria-label={ariaLabel}
-      className={cn("tcrm-worklist-table", density !== "default" && `tcrm-worklist-table--${density}`, className)}
+      className={cn("tcrm-worklist-table", mobileLayout && "tcrm-worklist-table--cards", density !== "default" && `tcrm-worklist-table--${density}`, className)}
       data-component="CrmWorklistTable"
       data-density={density}
       data-state={state}
@@ -136,7 +168,7 @@ export function CrmWorklistTable<T extends { id: string }>({
       ) : tableRows.length > 0 ? (
         <>
           <DataTable
-            actionColumnWidth={actionColumnWidth}
+            actionColumnWidth={actionColumnWidth ?? (mobileLayout && !rowActions ? "var(--taliya-space-16)" : undefined)}
             className="tcrm-worklist-table__data"
             columns={columns}
             density="dense"
@@ -147,12 +179,49 @@ export function CrmWorklistTable<T extends { id: string }>({
             }}
             onRowSelect={controlsDisabled ? undefined : onSelectionChange}
             rows={tableRows}
-            rowActions={rowActions}
+            rowActions={rowActions ?? defaultRowAction}
             selectedRowIds={selectedRowIds}
             selectedRowId={selectedRowId}
             sort={activeSort}
             onSortChange={handleSortChange}
           />
+          {mobileLayout ? <div className="tcrm-worklist-table__mobile">
+            {sortOptions.length > 0 ? <Select
+              label="Ordenar registros"
+              fieldSize="sm"
+              disabled={controlsDisabled}
+              value={activeSort ? `${activeSort.direction}:${activeSort.key}` : "query-order"}
+              options={[{ value: "query-order", label: "Ordem da consulta" }, ...sortOptions]}
+              onValueChange={value => handleSortChange(sortOptions.find(option => option.value === value)?.sort)}
+            /> : null}
+            <ul className="tcrm-worklist-table__cards" aria-label={`${ariaLabel} em cartões`}>
+              {tableRows.map((row, index) => {
+                const titleId = `${recordsId}-${index}`;
+                return <li key={row.id}>
+                  <article className="tcrm-worklist-table__card" aria-current={row.id === selectedRowId ? "true" : undefined} aria-labelledby={titleId} data-row-id={row.id}>
+                    <div className="tcrm-worklist-table__card-heading">
+                      {selectable ? <Checkbox aria-label={`Selecionar ${String(row[mobileLayout.primaryKey as keyof T] ?? row.id)}`} disabled={controlsDisabled} checked={selectedRowIds?.includes(row.id) ?? false} onChange={event => onSelectionChange?.(row.id, event.target.checked)} /> : null}
+                      <h3 id={titleId}>{primaryColumn ? (primaryColumn.render ? primaryColumn.render(row) : row[primaryColumn.key as keyof T] as React.ReactNode) : row.id}</h3>
+                      {!rowActions ? defaultRowAction?.(row) : null}
+                    </div>
+                    <dl className={cn("tcrm-worklist-table__card-facts", mobileLayout.visibleKeys && "tcrm-worklist-table__card-facts--primary")}>
+                      {primaryFields.map(column => <div key={String(column.key)}>
+                        <dt className={mobileLayout.visibleKeys ? "tl-sr-only" : undefined}>{column.header}</dt>
+                        <dd>{column.render ? column.render(row) : row[column.key as keyof T] as React.ReactNode}</dd>
+                      </div>)}
+                    </dl>
+                    {extraFields.length > 0 ? <details className="tcrm-worklist-table__card-details">
+                      <summary>Mais informações</summary>
+                      <dl className="tcrm-worklist-table__card-facts">
+                        {extraFields.map(column => <div key={String(column.key)}><dt>{column.header}</dt><dd>{column.render ? column.render(row) : row[column.key as keyof T] as React.ReactNode}</dd></div>)}
+                      </dl>
+                    </details> : null}
+                    {!controlsDisabled && rowActions ? <div className="tcrm-worklist-table__card-actions">{rowActions(row)}</div> : null}
+                  </article>
+                </li>;
+              })}
+            </ul>
+          </div> : null}
           {caption ? <p className="tcrm-worklist-table__caption">{caption}</p> : null}
           {pagination ? (
             <TablePagination

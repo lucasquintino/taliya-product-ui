@@ -1,8 +1,9 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { CrmWorklistTable } from "@taliya/crm";
+import { CrmProductShell, CrmWorklistTable } from "@taliya/crm";
 import type { CrmWorklistTableColumn, CrmWorklistTableState } from "@taliya/crm";
-import { Chip, IconButton } from "@taliya/ui";
+import { Chip, IconButton, MetaText } from "@taliya/ui";
 
 interface WorklistDemoRow {
   id: string;
@@ -152,4 +153,14 @@ export const BlockedWithoutRows: Story = {
     blockedTitle="Leitura não confirmada"
     blockedDescription="A fonte indisponível não confirma a quantidade de registros."
   />
+};
+
+
+export const CorbelRecords: Story = {
+  render: function CorbelRecordsRender() {
+    const [selected, setSelected] = useState("ana");
+    return <CrmProductShell appearance="corbel" title="Registros de demonstração" subtitle="Dados sintéticos · prévia do componente" pageHeaderMeta={<MetaText role="status">Selecionado: {rows.find(row=>row.id===selected)?.name}</MetaText>} navItems={[{id:"records",label:"Registros",active:true}]} regions={{browserChrome:false,sidebar:false,backButton:false,globalActions:false}}>
+      <CrmWorklistTable ariaLabel="Registros sintéticos" mobileLayout={{primaryKey:"name",visibleKeys:["status","owner"],rowLabel:row=>`Selecionar ${row.name}`}} columns={columns} rows={rows} selectedRowId={selected} onRowSelect={row=>setSelected(row.id)} />
+    </CrmProductShell>;
+  }
 };
