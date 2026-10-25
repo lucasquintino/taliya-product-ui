@@ -6,6 +6,7 @@ export const corbelThemeOverrides = {
   "type.page-title.size": "clamp(28px, 2.6vw, 38px)",
   "type.page-title.line-height": "calc(clamp(28px, 2.6vw, 38px) * 1.04)",
   "type.page-title.weight": "600",
+  "type.page-title.tracking": "-0.025em",
   "type.body.weight": "500",
   "type.body.line-height": "20.3px",
   "color.text.primary": "#121212",

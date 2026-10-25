@@ -1,6 +1,6 @@
 # CB02 — CrmProductShell Corbel appearance contract
 
-Status: selected next component cycle; source implementation not started. Authorized by the same25/10 user request and Internal Spec015/T055. This does not change hardening T101–T176.
+Status: implementation in adjustment; opt-in source and isolated story added, consumer adoption and final visual review pending. Authorized by the same25/10 user request and Internal Spec015/T055. This does not change hardening T101–T176.
 
 ## Source, anatomy and diagnostic
 
@@ -27,3 +27,26 @@ Use semantic page-title tokens, not the legacy title-size token that also contro
 | CB02-R5 Correct title/content/overlay relationships | Measured visible title bounds, scroll and drawer overlap checks |
 
 Consumer integration eventually supplies seven product destinations plus integration/admin tools; future areas remain marked planned. Do not silently make Today/analytics/billing/operations live. Acceptance: component-level matrix, static screenshots against source in equal CSS viewport, focus/reduced-motion/long labels. Technical checks and local visual comparison do not grant Lucas's human acceptance or certify the whole Internal.
+
+
+## 25/10 implementation checkpoint
+
+`CrmProductShell appearance="corbel"` composes the existing brand, navigation, icon controls, metadata/actions and children. A separate opt-in shell anatomy avoids carrying the legacy fixed header offsets into the new layout. The default DOM/classes/callbacks remain characterized by the existing focused shell tests. No backend/routing imports and no new helper component/export.
+
+Story: `CRM / Shell / Corbel / Navigation` (`crm-shell-corbel--navigation`). The seven product destinations include explicitly disabled planned areas; four dock actions update only local demonstration state. No global buttons, provider claims, counters or fake business mutations are introduced.
+
+Source-measured geometry promoted to `layout.corbel-shell.*`: dock60, controls44, top22, content inset100 and nav max714 px. These are documented source-geometry exceptions; existing foundation spacing/radii/colors cover the rest. Title tracking is a semantic token with default0 and opt-in-.025em.
+
+Regional diagnostic/probes: source top nav is a continuous capsule, whereas the previous token preview had separate controls and no dock. Source title is600/responsive; old shell bound it to27/700. New anatomy uses semantic title tokens and flow layout; dock alone is viewport-positioned. An initial grid with a flexible identity column pushed the capsule to the right; replaced by an auto identity / flexible centered destinations / auto actions grid, matching the source's region distribution while accepting supplied labels/actions. Dock height follows supplied tools, rather than adding source-only controls.
+
+Focused proof:9 shell/callback tests (including3 opt-in tests);12 token tests; CRM/docs types, focused lint and token audit. Tab/Enter changed Comercial→Prestadores with visible focus. At400×800 CSS, document width400, destination viewport368 with horizontal scrolling, content width368 and dock212×60 at the bottom. Screenshot resizing produced compositor artifacts; those frames are rejected, not parity evidence. Desktop static capture and remaining frame/drawer/long-label matrix must be recorded before visual closure. Integration with the Internal vendor remains pending.
+
+
+| Component | Contract | Isolated story | Reuse | States | Behavior | Screenshot comparison | 1:1 | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CrmProductShell / Corbel | Pass | Pass | Pass: official primitives/tokens | Partial: selected/disabled/mobile; overlays/frames pending | Pass for supplied navigation/tools | Desktop checkpoint; responsive artifact rejected | Pending | In adjustment |
+
+Next: review the final static desktop capture and selected dock state, finish frame/drawer/long-label cases, then adopt through the official package refresh in Internal. CB03–CB12 and Internal015 external gates remain open. No acceptance or publication is implied by this checkpoint.
+
+
+Static checkpoint: final Storybook build passed and the final CSS bundle contains the corrected selected-dock specificity. At1082×770 CSS the static shell has no horizontal document overflow, dock60×212, nav668×48 and title28.1273px/600. Clicking Administração set its selected background to246/246/244 and ink18/18/18, confirmed visually in the saved static capture. Earlier desktop probe is retained only as a diagnostic, not final parity. Static capture does not certify 1:1 or resolve the responsive/frame/drawer matrix.

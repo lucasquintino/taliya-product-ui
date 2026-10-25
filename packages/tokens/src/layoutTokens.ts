@@ -1,6 +1,12 @@
 import type { TokenRecord } from "./types.js";
 
 export const layoutTokens = {
+  // Corbel CB02 source-measured shell geometry; consumer contract documents these exceptions.
+  "layout.corbel-shell.dock-width": "60px",
+  "layout.corbel-shell.dock-control": "44px",
+  "layout.corbel-shell.top-inset": "22px",
+  "layout.corbel-shell.content-inset": "100px",
+  "layout.corbel-shell.nav-max-width": "714px",
   "layout.sidebar.compact": "72px",
   "layout.sidebar.expanded": "248px",
   "layout.topbar.height": "72px",

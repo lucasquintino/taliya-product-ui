@@ -1171,6 +1171,12 @@
   --taliya-space-12: 48px;
   --taliya-space-14: 56px;
   --taliya-space-16: 64px;
+  --taliya-layout-corbel-shell-dock-width: 60px;
+  --taliya-layout-corbel-shell-dock-control: 44px;
+  --taliya-layout-corbel-shell-top-inset: 22px;
+  --taliya-layout-corbel-shell-content-inset: 100px;
+  --taliya-layout-corbel-shell-nav-max-width: 714px;
+  --taliya-type-page-title-tracking: 0;
   --taliya-layout-sidebar-compact: 72px;
   --taliya-layout-sidebar-expanded: 248px;
   --taliya-layout-topbar-height: 72px;
@@ -5141,6 +5147,7 @@
   --taliya-type-page-title-size: clamp(28px, 2.6vw, 38px);
   --taliya-type-page-title-line-height: calc(clamp(28px, 2.6vw, 38px) * 1.04);
   --taliya-type-page-title-weight: 600;
+  --taliya-type-page-title-tracking: -0.025em;
   --taliya-type-body-weight: 500;
   --taliya-type-body-line-height: 20.3px;
   --taliya-color-text-primary: #121212;

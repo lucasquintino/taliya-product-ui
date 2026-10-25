@@ -6,7 +6,7 @@ import type {
   CrmShellNavItem,
   CrmShellSidebarItem
 } from "./shell-foundation.js";
-import { CrmBrowserChrome } from "./shell-chrome-a.js";
+import { CrmShellBrand, CrmSidebarNavigation, CrmSidebarUtilityNavigation, CrmBrowserChrome } from "./shell-chrome-a.js";
 import {
   CrmShellBackButton,
   CrmShellGlobalActions,
@@ -42,6 +42,8 @@ export interface CrmProductShellProps {
   subtitle?: string;
   variant?: CrmProductShellVariant;
   frame?: CrmProductShellFrame;
+  /** Opt-in consumer appearance; existing shells keep their layout. */
+  appearance?: "default" | "corbel";
   brand?: CrmProductShellBrand;
   navItems?: CrmShellNavItem[];
   sidebarItems?: CrmShellSidebarItem[];
@@ -74,6 +76,7 @@ export function CrmProductShell({
   subtitle,
   variant = "crm",
   frame = "fullscreen",
+  appearance = "default",
   brand,
   navItems = crmEmptyShellNavItems,
   sidebarItems = crmEmptyShellSidebarItems,
@@ -143,6 +146,65 @@ export function CrmProductShell({
   );
   const pageLabel = String(title);
 
+  const pageContent = (
+    <>
+      {resolvedRegions.pageHeader ? (
+        <header className={appearance === "corbel" ? "tcrm-corbel-shell__page-header" : "tcrm-empty-shell-page-header tcrm-product-shell-page-header"}>
+          <div className="tcrm-product-shell-page-header__copy">
+            {pageHeaderBreadcrumb ? <div className="tcrm-product-shell-page-header__breadcrumb">{pageHeaderBreadcrumb}</div> : null}
+            {brand?.title ? <span className="tcrm-product-shell-page-header__brand">{brand.title}</span> : null}
+            <h1>{title}</h1>
+            {subtitle || brand?.subtitle ? <p>{subtitle ?? brand?.subtitle}</p> : null}
+            {pageHeaderMeta ? <div className="tcrm-product-shell-page-header__meta">{pageHeaderMeta}</div> : null}
+          </div>
+          {pageHeaderActions ? <div className="tcrm-product-shell-page-header__actions">{pageHeaderActions}</div> : null}
+        </header>
+      ) : null}
+      <section className={cn(appearance === "corbel" ? "tcrm-corbel-shell__content" : "tcrm-empty-shell-canvas tcrm-product-shell-content", contentClassName)} aria-label={pageLabel}>
+        {children}
+      </section>
+    </>
+  );
+
+  if (appearance === "corbel") {
+    return (
+      <div
+        className={cn("tcrm-corbel-shell", `tcrm-corbel-shell--${frame}`, !resolvedRegions.sidebar && "tcrm-corbel-shell--no-dock", className)}
+        data-component="CrmProductShell"
+        data-shell-variant={variant}
+        data-shell-appearance="corbel"
+        data-taliya-theme="corbel"
+      >
+        {resolvedRegions.browserChrome ? <CrmBrowserChrome url={browserUrl} /> : null}
+        {showTopbar ? (
+          <header className="tcrm-corbel-shell__topbar">
+            <div className="tcrm-corbel-shell__identity">
+              <CrmShellBrand />
+              {topbarStart}
+              {resolvedRegions.backButton ? <CrmShellBackButton onClick={onBack} /> : null}
+            </div>
+            <div className="tcrm-corbel-shell__destinations">
+              {resolvedRegions.topNav ? <CrmShellTopNav items={navItems} onChange={onNavChange} selectionMode={topNavSelection} /> : null}
+              {topbarCenter}
+            </div>
+            <div className="tcrm-corbel-shell__actions">
+              {resolvedRegions.globalActions && (!drawer || showGlobalActionsWithDrawer) ? <CrmShellGlobalActions {...globalActions} avatarSrc={avatarSrc} /> : null}
+              {topbarEnd}
+            </div>
+          </header>
+        ) : null}
+        {resolvedRegions.sidebar ? (
+          <aside className="tcrm-corbel-shell__dock" aria-label="Ferramentas">
+            <CrmSidebarNavigation items={sidebarItems} onSelect={onSidebarSelect} />
+            {utilityItems.length > 0 ? <CrmSidebarUtilityNavigation items={utilityItems} onSelect={onSidebarUtilitySelect ?? onSidebarSelect} /> : null}
+          </aside>
+        ) : null}
+        <main className="tcrm-corbel-shell__main">{pageContent}</main>
+        {drawer}
+      </div>
+    );
+  }
+
   return (
     <div className={shellClassName} data-component="CrmProductShell" data-shell-variant={variant}>
       <CrmEmptyShellWindow chrome={resolvedRegions.browserChrome ? (browserUrl ? <CrmBrowserChrome url={browserUrl} /> : undefined) : false} className={windowClassName}>
@@ -160,21 +222,7 @@ export function CrmProductShell({
               {topbarEnd ? <div className="tcrm-product-shell-topbar__end">{topbarEnd}</div> : null}
             </div>
           ) : null}
-          {resolvedRegions.pageHeader ? (
-            <header className="tcrm-empty-shell-page-header tcrm-product-shell-page-header">
-              <div className="tcrm-product-shell-page-header__copy">
-                {pageHeaderBreadcrumb ? <div className="tcrm-product-shell-page-header__breadcrumb">{pageHeaderBreadcrumb}</div> : null}
-                {brand?.title ? <span className="tcrm-product-shell-page-header__brand">{brand.title}</span> : null}
-                <h1>{title}</h1>
-                {subtitle || brand?.subtitle ? <p>{subtitle ?? brand?.subtitle}</p> : null}
-                {pageHeaderMeta ? <div className="tcrm-product-shell-page-header__meta">{pageHeaderMeta}</div> : null}
-              </div>
-              {pageHeaderActions ? <div className="tcrm-product-shell-page-header__actions">{pageHeaderActions}</div> : null}
-            </header>
-          ) : null}
-          <section className={cn("tcrm-empty-shell-canvas tcrm-product-shell-content", contentClassName)} aria-label={pageLabel}>
-            {children}
-          </section>
+          {pageContent}
         </main>
       </CrmEmptyShellWindow>
       {drawer}

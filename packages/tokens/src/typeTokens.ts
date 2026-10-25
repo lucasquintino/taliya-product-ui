@@ -8,6 +8,7 @@ export const typeTokens = {
   "type.page-title.size": "40px",
   "type.page-title.line-height": "48px",
   "type.page-title.weight": "600",
+  "type.page-title.tracking": "0",
   "type.panel-title.size": "24px",
   "type.panel-title.line-height": "32px",
   "type.panel-title.weight": "600",
