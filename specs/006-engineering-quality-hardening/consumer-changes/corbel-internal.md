@@ -42,3 +42,13 @@ Evidence owner: Internal Spec015 `evidence/corbel-implementation/`. Token tests1
 | Scoped Corbel theme | Pass | Pass | Pass | Partial | Preview selection pass | Compared | Pending | Em ajuste |
 
 Next: licensed Urbanist asset/provenance, remaining token/state review and static screenshot comparison. CB02 geometry has not started. No vendor/package publication/version update, human acceptance or batch completion claim. Dev Storybook on loopback6007 remains available for continued local inspection.
+
+## Checkpoint25/10 — self-hosted font and static foundation evidence
+
+Urbanist normal variable100–900 is bundled unmodified from google/fonts revision8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5, with OFL/provenance/hash. Package dry-run includes the font/license; static build emitted identical84840bytes. CDP platform-font evidence confirms custom Urbanist glyphs, not only a declared font-family. Static screenshot inspected; Tab/Enter selected Prestadores and updated content. Success/warning/danger colors match the measured source; core/status contrast checks pass.
+
+12token tests, token build/typecheck, Storybook typecheck, focused lint and token audit pass. Static build passes with existing bundler directive/chunk-size warnings. No baseline or warning threshold changed. Initial static module loading failed transiently; reloading the same build rendered correctly, with the failure retained as a limit.
+
+Rejected scope coupling: the legacy title-size token is also used as geometry in other components. Removed its appearance overrides and used semantic page-title roles; CB02 will bind the new shell title to these roles. Legacy geometry remains unchanged. Current preview is a foundation review, not the final Corbel shell.
+
+Status: foundations implemented/observed locally, full visual/human acceptance pending. Next component cycle: CrmProductShell Corbel appearance/top navigation/dock. Consumer vendor and package versions remain unchanged. Evidence: Internal `evidence/corbel-implementation/font-foundation-result.json` and `corbel-theme-static.jpg`.

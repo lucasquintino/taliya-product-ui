@@ -1,3 +1,12 @@
+/* Urbanist, self-hosted from google/fonts; license and provenance in ./fonts/. */
+@font-face {
+  font-family: "Urbanist";
+  src: url("./fonts/Urbanist-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root,
 [data-taliya-theme="light"] {
   --taliya-raw-black-900: #10141A;
@@ -5129,9 +5138,11 @@
 /* Corbel consumer appearance: opt-in, no change to the default/light theme. */
 [data-taliya-theme="corbel"] {
   --taliya-type-font-primary: Urbanist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
-  --taliya-type-crm-empty-shell-title-size: 34px;
-  --taliya-type-crm-empty-shell-title-line-height: 36px;
-  --taliya-type-crm-empty-shell-title-weight: 600;
+  --taliya-type-page-title-size: clamp(28px, 2.6vw, 38px);
+  --taliya-type-page-title-line-height: calc(clamp(28px, 2.6vw, 38px) * 1.04);
+  --taliya-type-page-title-weight: 600;
+  --taliya-type-body-weight: 500;
+  --taliya-type-body-line-height: 20.3px;
   --taliya-color-text-primary: #121212;
   --taliya-color-text-inverse: #f6f6f4;
   --taliya-color-text-body: #121212;
@@ -5146,12 +5157,19 @@
   --taliya-surface-control: #ffffffa3;
   --taliya-surface-product-control: var(--taliya-surface-control);
   --taliya-surface-control-selected: var(--taliya-color-text-primary);
+  --taliya-surface-selected: var(--taliya-surface-control-selected);
   --taliya-surface-product-row: transparent;
   --taliya-surface-control-hover: rgba(18, 18, 18, 0.06);
   --taliya-surface-product-row-hover: var(--taliya-surface-control-hover);
   --taliya-surface-field: #ffffff8c;
   --taliya-surface-dropdown: #fffffff0;
   --taliya-surface-segmented: rgba(18, 18, 18, 0.06);
+  --taliya-status-success-fg: #22735c;
+  --taliya-status-success-bg: #d5eee4;
+  --taliya-status-warning-fg: #85580a;
+  --taliya-status-warning-bg: #f5ead2;
+  --taliya-status-danger-fg: #b1412a;
+  --taliya-status-danger-bg: #f8e1da;
   --taliya-radius-control: 14px;
   --taliya-radius-card: 22px;
   --taliya-radius-panel: 28px;
@@ -5198,6 +5216,9 @@
   --taliya-color-crm-usage-drawer-send-fg: var(--taliya-surface-card);
   --taliya-color-crm-payment-drawer-bg: var(--taliya-surface-product-drawer);
   --taliya-color-crm-payment-drawer-text: var(--taliya-color-text-primary);
+  --taliya-color-crm-payment-drawer-danger-bg: var(--taliya-status-danger-bg);
+  --taliya-color-crm-payment-drawer-danger-fg: var(--taliya-status-danger-fg);
+  --taliya-color-crm-payment-drawer-success-fg: var(--taliya-status-success-fg);
   --taliya-color-crm-student-drawer-bg: var(--taliya-surface-product-drawer);
   --taliya-color-crm-student-drawer-text: var(--taliya-color-text-primary);
   --taliya-color-crm-setup-shell-panel-bg: var(--taliya-surface-card);
@@ -5218,6 +5239,7 @@
   --taliya-color-crm-agent-flow-drawer-question-bg: var(--taliya-surface-card);
   --taliya-color-crm-agent-flow-drawer-send-fg: var(--taliya-surface-card);
   --taliya-color-crm-setup-human-help-cta-bg: var(--taliya-surface-card);
+  --taliya-color-crm-setup-human-help-cta-active: var(--taliya-status-success-fg);
   --taliya-color-crm-mini-calendar-bg: var(--taliya-surface-card);
   --taliya-color-crm-mini-calendar-text: var(--taliya-color-text-primary);
   --taliya-color-crm-mini-calendar-selected-fg: var(--taliya-surface-card);
@@ -5262,6 +5284,10 @@
   --taliya-color-crm-usage-ledger-filter-bg: var(--taliya-surface-card);
   --taliya-color-crm-usage-header-summary-bg: var(--taliya-surface-card);
   --taliya-color-crm-usage-header-summary-text: var(--taliya-color-text-primary);
+  --taliya-color-crm-usage-header-summary-success-bg: var(--taliya-status-success-bg);
+  --taliya-color-crm-usage-header-summary-success-text: var(--taliya-status-success-fg);
+  --taliya-color-crm-usage-header-summary-warning-bg: var(--taliya-status-warning-bg);
+  --taliya-color-crm-usage-header-summary-warning-text: var(--taliya-status-warning-fg);
   --taliya-color-crm-approval-panel-title: var(--taliya-color-text-primary);
   --taliya-color-crm-approval-panel-close-bg: var(--taliya-surface-card);
   --taliya-color-crm-approval-panel-action-primary-fg: var(--taliya-surface-card);
@@ -5291,8 +5317,19 @@
   --taliya-color-crm-task-drawer-text: var(--taliya-color-text-primary);
   --taliya-color-crm-case-drawer-bg: var(--taliya-surface-product-drawer);
   --taliya-color-crm-case-drawer-text: var(--taliya-color-text-primary);
+  --taliya-color-crm-case-drawer-warning-bg: var(--taliya-status-warning-bg);
+  --taliya-color-crm-case-drawer-warning-fg: var(--taliya-status-warning-fg);
+  --taliya-color-crm-case-drawer-success-bg: var(--taliya-status-success-bg);
+  --taliya-color-crm-case-drawer-success-fg: var(--taliya-status-success-fg);
   --taliya-color-crm-replacement-drawer-bg: var(--taliya-surface-product-drawer);
   --taliya-color-crm-replacement-drawer-text: var(--taliya-color-text-primary);
+  --taliya-color-crm-replacement-drawer-success-bg: var(--taliya-status-success-bg);
+  --taliya-color-crm-replacement-drawer-success-fg: var(--taliya-status-success-fg);
+  --taliya-color-crm-replacement-drawer-warning-bg: var(--taliya-status-warning-bg);
+  --taliya-color-crm-replacement-drawer-warning-fg: var(--taliya-status-warning-fg);
+  --taliya-color-crm-replacement-drawer-danger-bg: var(--taliya-status-danger-bg);
+  --taliya-color-crm-replacement-drawer-danger-fg: var(--taliya-status-danger-fg);
+  --taliya-color-crm-replacement-drawer-safe-bg: var(--taliya-status-success-bg);
   --taliya-color-crm-conversation-thread-bg: var(--taliya-surface-card);
   --taliya-color-crm-conversation-thread-text: var(--taliya-color-text-primary);
   --taliya-color-crm-conversation-thread-message-bg: var(--taliya-surface-card);
@@ -5307,6 +5344,7 @@
   --taliya-color-crm-product-shell-content-bg: var(--taliya-surface-product-page);
   --taliya-color-crm-product-shell-panel-bg: var(--taliya-surface-product-panel);
   --taliya-color-crm-product-shell-control-bg: var(--taliya-surface-product-control);
+  --taliya-color-crm-product-shell-control-selected-bg: var(--taliya-surface-selected);
   --taliya-color-crm-product-shell-segmented-item-hover-bg: var(--taliya-surface-product-row-hover);
   --taliya-color-crm-product-shell-browser-toolbar-hover-bg: var(--taliya-surface-control-hover);
   --taliya-color-crm-product-shell-row-bg: var(--taliya-surface-product-row);

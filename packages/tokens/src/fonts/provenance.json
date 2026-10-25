@@ -1,0 +1,26 @@
+{
+  "source": "google/fonts/ofl/urbanist",
+  "revision": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+  "license": "OFL-1.1",
+  "modified": false,
+  "files": [
+    {
+      "file": "Urbanist-variable.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/urbanist/Urbanist%5Bwght%5D.ttf",
+      "bytes": 84840,
+      "sha256": "748362d51eb276840e9f0023cd2d98299bf709a95fb3a5ae4ffcb624c638ebb9"
+    },
+    {
+      "file": "OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/urbanist/OFL.txt",
+      "bytes": 4385,
+      "sha256": "ee1221b1c2d08920e5f9ca764eb228dafa5c8090df9cf665373c2287b9cb8f49"
+    },
+    {
+      "file": "METADATA.pb",
+      "url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/urbanist/METADATA.pb",
+      "bytes": 1255,
+      "sha256": "14f7a612b0fc6a2c6106e591c14ea2e8415a5837cf88e9872ca9b8a51c44e55e"
+    }
+  ]
+}

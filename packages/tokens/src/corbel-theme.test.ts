@@ -21,7 +21,7 @@ describe('Corbel semantic theme boundary', () => {
       expect(Object.hasOwn(allTokens, name)).toBe(true);
       expect(theme).toContain(`${tokenToCssVar(name as keyof typeof allTokens)}: ${value};`);
     }
-    const root = css.slice(0, css.indexOf('}'));
+    const root = css.match(/:root,\s*\[data-taliya-theme="light"\]\s*\{([^}]+)\}/)?.[1];
     expect(root).toContain('--taliya-surface-product-page: #F9F9FB;');
     expect(allTokens['type.font.primary']).toMatch(/^Lufga/);
     expect(allTokens['surface.product-drawer']).toBe('#FFFFFF');
@@ -35,5 +35,21 @@ describe('Corbel semantic theme boundary', () => {
       expect(contrast(ink, corbelThemeOverrides[surface])).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(corbelThemeOverrides['color.text.inverse'], ink)).toBeGreaterThanOrEqual(4.5);
+    for (const status of ['success', 'warning', 'danger'] as const) {
+      expect(contrast(corbelThemeOverrides[`status.${status}.fg`], corbelThemeOverrides[`status.${status}.bg`])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+
+describe('self-hosted Corbel font', () => {
+  it('distributes the variable font and its license beside the stylesheet', () => {
+    expect(css).toMatch(/@font-face\s*\{[^}]*font-family:\s*["']Urbanist["'][^}]*url\(["']?\.\/fonts\/Urbanist-variable\.ttf/);
+    expect(css).toMatch(/font-weight:\s*100 900/);
+    const font = readFileSync(new URL('./fonts/Urbanist-variable.ttf', import.meta.url));
+    expect(font.subarray(0, 4).toString('hex')).toBe('00010000');
+    expect(readFileSync(new URL('./fonts/OFL.txt', import.meta.url), 'utf8')).toContain('SIL OPEN FONT LICENSE');
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect(manifest.files).toContain('src/fonts');
   });
 });
