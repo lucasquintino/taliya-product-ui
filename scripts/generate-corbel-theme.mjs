@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { URL } from 'node:url';
+import { allTokens } from '../packages/tokens/dist/index.js';
+import { corbelThemeOverrides, expandThemeAliases } from '../packages/tokens/dist/corbelTheme.js';
+const target = new URL('../packages/tokens/src/tokens.css', import.meta.url);
+const marker = '/* Corbel consumer appearance: opt-in, no change to the default/light theme. */';
+const current = readFileSync(target, 'utf8');
+const before = current.includes(marker) ? current.slice(0, current.indexOf(marker)).trimEnd() : current.trimEnd();
+const tokens = expandThemeAliases(allTokens, corbelThemeOverrides);
+const declarations = Object.entries(tokens).map(([name, value]) => `  --taliya-${name.replaceAll('.', '-')}: ${value};`).join('\n');
+writeFileSync(target, `${before}\n\n${marker}\n[data-taliya-theme="corbel"] {\n${declarations}\n}\n`);
