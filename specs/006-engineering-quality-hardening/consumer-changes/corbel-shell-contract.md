@@ -50,3 +50,6 @@ Next: review the final static desktop capture and selected dock state, finish fr
 
 
 Static checkpoint: final Storybook build passed and the final CSS bundle contains the corrected selected-dock specificity. At1082×770 CSS the static shell has no horizontal document overflow, dock60×212, nav668×48 and title28.1273px/600. Clicking Administração set its selected background to246/246/244 and ink18/18/18, confirmed visually in the saved static capture. Earlier desktop probe is retained only as a diagnostic, not final parity. Static capture does not certify 1:1 or resolve the responsive/frame/drawer matrix.
+
+
+Consumer checkpoint25/10: following Lucas's question about library versus application work, prioritize the actual fullscreen Internal adoption now, without declaring the entire visual matrix complete. The remaining window/frame and final pixel comparison cases remain tracked. Corbel is applied at the Internal document root so portal-based controls inherit the same tokens. The local package cohort advances to0.1.3-internal.5, with no registry publication. Existing default library consumers remain opt-in; operational data/routes/commands remain in Internal.
