@@ -302,7 +302,7 @@ export function LegacyTopbarNavChipStates() {
       <div className="sb-crm-shell-story__state-row">
         <CrmTopbarNavChip item={{ id: "hoje", label: "Hoje" }} />
         <CrmTopbarNavChip item={{ id: "jornadas", label: "Jornadas", active }} onClick={() => setActive((value) => !value)} />
-        <CrmTopbarNavChip disabled item={{ id: "auditoria", label: "Auditoria" }} />
+        <CrmTopbarNavChip disabled item={{ id: "auditoria", label: "Auditoria", description: "Planejado" }} />
       </div>
     </StorySurface>
   );

@@ -171,7 +171,7 @@ export function CrmWorklistTable<T extends { id: string }>({
             />
           ) : null}
         </>
-      ) : (
+      ) : isBlocked ? null : (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       )}
       {isBlocked ? <InlineAlert tone="warning" title={blockedTitle}>{blockedDescription}</InlineAlert> : null}

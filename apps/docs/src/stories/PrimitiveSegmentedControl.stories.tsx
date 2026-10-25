@@ -80,3 +80,10 @@ export function AllStates() {
     </PrimitivePage>
   );
 }
+
+export function Corbel() {
+  const [value, setValue] = useState('table');
+  return <div data-taliya-theme="corbel">
+    <SegmentedControl compact label="Visualização comercial" options={[{value:'table',label:'Tabela'},{value:'kanban',label:'Kanban'}]} value={value} onChange={setValue} />
+  </div>;
+}

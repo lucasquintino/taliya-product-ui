@@ -36,3 +36,12 @@ describe('Corbel shell opt-in', () => {
     expect(screen.queryByRole('navigation', { name: 'Seções' })).not.toBeInTheDocument();
   });
 });
+
+
+it('describes planned navigation without adding a long visible suffix', () => {
+  render(<CrmProductShell appearance="corbel" title="Comercial" navItems={[{ id: 'product', label: 'Produto', description: 'Planejado', disabled: true }]} regions={{ browserChrome: false, sidebar: false, globalActions: false, backButton: false }} />);
+  const planned = screen.getByRole('button', { name: 'Produto · Planejado' });
+  expect(planned).toBeDisabled();
+  expect(planned).toHaveAttribute('title', 'Planejado');
+  expect(planned).toHaveTextContent(/^Produto$/);
+});

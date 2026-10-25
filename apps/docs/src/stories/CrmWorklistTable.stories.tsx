@@ -141,3 +141,15 @@ export const States: Story = {
     </div>
   )
 };
+
+
+export const BlockedWithoutRows: Story = {
+  render: () => <CrmWorklistTable
+    ariaLabel="População indisponível"
+    columns={columns}
+    rows={[]}
+    state="blocked"
+    blockedTitle="Leitura não confirmada"
+    blockedDescription="A fonte indisponível não confirma a quantidade de registros."
+  />
+};

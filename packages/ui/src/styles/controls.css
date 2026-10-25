@@ -2180,3 +2180,22 @@
   justify-content: center;
   width: var(--taliya-control-social-mark-size);
 }
+
+/* Corbel inner navigation: neutral tray and white selected pill. */
+[data-taliya-theme="corbel"] .tl-segmented {
+  background: var(--taliya-surface-segmented);
+  border-color: transparent;
+  font-family: var(--taliya-type-font-primary);
+}
+
+[data-taliya-theme="corbel"] .tl-segmented .tl-segmented__item--active,
+[data-taliya-theme="corbel"] .tl-segmented .tl-segmented__item--active:hover:not(:disabled) {
+  background: var(--taliya-surface-product-panel);
+  box-shadow: var(--taliya-shadow-control-floating);
+  color: var(--taliya-color-text-primary);
+}
+
+[data-taliya-theme="corbel"] .tl-filter-bar .tl-input-shell,
+[data-taliya-theme="corbel"] .tl-filter-bar .tl-select-shell {
+  border-radius: var(--taliya-radius-full);
+}

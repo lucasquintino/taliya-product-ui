@@ -65,6 +65,8 @@ export function CrmTopbarNavChip({
   return (
     <NavPill
       active={item.active}
+      aria-label={item.description ? `${item.label} · ${item.description}` : undefined}
+      title={item.description}
       aria-current={item.active ? "page" : undefined}
       className={className}
       disabled={disabled ?? item.disabled}

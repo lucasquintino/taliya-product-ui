@@ -50,6 +50,7 @@ export const defaultSetupSteps = [
 export interface CrmShellNavItem {
   id: string;
   label: string;
+  description?: string;
   active?: boolean;
   disabled?: boolean;
 }
