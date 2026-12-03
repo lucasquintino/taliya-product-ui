@@ -1,0 +1,25 @@
+.tcrm-analytics { display: grid; gap: var(--taliya-space-4); min-width: 0; }
+.tcrm-analytics__toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: var(--taliya-space-3); }
+.tcrm-analytics__toolbar > :last-child { margin-left: auto; }
+.tcrm-analytics__metrics { display: grid; gap: var(--taliya-space-4); grid-template-columns: repeat(var(--tl-analytics-metrics), minmax(0, 1fr)); }
+.tcrm-analytics__grid { display: grid; gap: var(--taliya-space-4); grid-auto-flow: dense; grid-template-columns: var(--taliya-layout-analytics-columns); }
+.tcrm-analytics__grid > * { min-width: 0; }
+.tcrm-analytics__grid > .tcrm-analytics__primary { grid-column: var(--taliya-layout-analytics-primary-span); }
+.tcrm-analytics__breakdown, .tcrm-analytics__score { grid-column: var(--taliya-layout-analytics-breakdown-span); }
+.tcrm-analytics__funnel, .tcrm-analytics__ranking { grid-column: var(--taliya-layout-analytics-wide-span); }
+.tcrm-analytics__distribution, .tcrm-analytics__activity { grid-column: var(--taliya-layout-analytics-narrow-span); }
+.tcrm-analytics--overview .tcrm-analytics__activity { grid-column: var(--taliya-layout-analytics-wide-span); }
+.tcrm-analytics__grid > .tl-card > h2 { font-size: var(--taliya-type-section-title-size); font-weight: var(--taliya-type-body-strong-weight); margin: 0 0 var(--taliya-space-5); }
+.tcrm-analytics__score { display: flex; flex-direction: column; }
+.tcrm-analytics__score .tl-score-gauge { margin-block: auto; }
+.tcrm-analytics__score-note { display:grid; gap:var(--taliya-space-1); margin-top:var(--taliya-space-4); }
+.tcrm-analytics__score-note strong { font-size:var(--taliya-type-body-size); font-weight:var(--taliya-type-body-strong-weight); }
+.tcrm-analytics__score-note p { font-size:var(--taliya-type-small-size); margin:0; opacity:var(--taliya-chart-label-muted-opacity); }
+.tcrm-analytics__score footer { margin-top:auto; padding-top:var(--taliya-space-3-half); }
+.tcrm-analytics__score footer .tl-button--ghost { color:inherit; }
+.tcrm-analytics--overview .tl-chart-plot { height:var(--taliya-chart-bar-overview-height); }
+@media(max-width:700px){.tcrm-analytics--overview .tl-chart-plot { height:var(--taliya-chart-bar-overview-mobile-height); }}
+@media(max-width:1320px){.tcrm-analytics--overview .tcrm-analytics__distribution,.tcrm-analytics--overview .tcrm-analytics__activity { grid-column: 1 / -1; }}
+@media(max-width:1100px){.tcrm-analytics__metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }.tcrm-analytics__metrics > :last-child:nth-child(odd){grid-column:1 / -1;}.tcrm-analytics__grid > .tcrm-analytics__primary,.tcrm-analytics__score,.tcrm-analytics__ranking { grid-column:1 / -1; }.tcrm-analytics__breakdown,.tcrm-analytics__funnel,.tcrm-analytics__distribution,.tcrm-analytics__activity { grid-column:span 6; }}
+@media(max-width:760px){.tcrm-analytics__grid > * { grid-column:1 / -1; }}
+@media(max-width:560px){.tcrm-analytics__toolbar > .tl-segmented { width:100%; }.tcrm-analytics__toolbar > :last-child { margin-left:0; }}

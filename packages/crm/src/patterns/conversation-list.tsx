@@ -1,13 +1,13 @@
 /** Conversation list pattern. */
-import React from "react";
-import { Avatar, Badge, Button, Chip, EmptyState, FilterChip, Icon, IconButton, InlineAlert, List, ListItem, LoadingState, SearchInput, cn } from "@taliya/ui";
+import React, { useRef } from "react";
+import { Avatar, Badge, Button, Chip, EmptyState, FilterChip, Icon, IconButton, InlineAlert, List, ListItem, LoadingState, SearchInput, SegmentedControl, useSelectionIndicator, cn } from "@taliya/ui";
 import type { IconName } from "@taliya/ui";
 import type { ConversationListState } from "../domains/billing/billing-settings-final-b.js";
 import { ChannelStatus } from "./composer-and-handoff.js";
 
 export type ConversationListRowState = "default" | "selected" | "unread" | "waiting-human" | "agent-paused" | "failed" | "opt-out";
 export type ConversationListStatusTone = "neutral" | "waiting" | "progress" | "copilot" | "failed" | "optout";
-export type ConversationListChannel = "whatsapp" | "instagram" | "system";
+export type ConversationListChannel = "whatsapp" | "instagram" | "system" | "app";
 
 export interface ConversationListFilter {
   id: string;
@@ -35,12 +35,16 @@ export interface ConversationListRow {
   selected?: boolean;
   unread?: boolean;
   unreadCount?: React.ReactNode;
+  starred?: boolean;
   disabled?: boolean;
 }
 
 export interface ConversationListProps extends React.HTMLAttributes<HTMLDivElement> {
   state?: ConversationListState;
-  layout?: "default" | "compact";
+  layout?: "default" | "compact" | "inbox";
+  title?: string;
+  unreadLabel?: React.ReactNode;
+  onStarChange?: (row: ConversationListRow) => void;
   filters?: ConversationListFilter[];
   rows?: ConversationListRow[];
   searchPlaceholder?: string;
@@ -168,6 +172,7 @@ function conversationListRowLabel(row: ConversationListRow) {
 }
 
 function conversationListChannelLabel(channel?: ConversationListChannel) {
+  if (channel === "app") return "App";
   if (channel === "instagram") return "Instagram";
   if (channel === "system") return "Sistema";
   return "WhatsApp";
@@ -179,6 +184,9 @@ function conversationListRowKey(row: ConversationListRow, selectedId?: string) {
 }
 
 export function ConversationList({
+  title = "Caixa de entrada",
+  unreadLabel,
+  onStarChange,
   state = "source",
   layout = "default",
   filters,
@@ -204,10 +212,32 @@ export function ConversationList({
   className,
   ...props
 }: ConversationListProps) {
+  const list = useRef<HTMLDivElement>(null);
+  useSelectionIndicator(list,layout === "inbox",false,"y");
   const isLoading = state === "loading";
   const isEmpty = state === "empty";
   const isBlocked = state === "blocked";
   const isCompact = layout === "compact";
+  if (layout === "inbox") {
+    const visibleRows = isBlocked || isLoading || isEmpty ? [] : rows ?? [];
+    return <section className={cn("tcrm-inbox-list", className)} data-state={state} aria-label="Lista de conversas" aria-busy={isLoading || undefined} {...props}>
+      <header className="tcrm-inbox-list__head"><div><h2>{title}</h2>{unreadLabel !== undefined && !isBlocked ? <Badge>{unreadLabel}</Badge> : null}</div>
+        {filters?.length ? <SegmentedControl label="Filtros de conversas" value={activeFilterId ?? filters.find(f => f.selected)?.id ?? ""} options={filters.map(f => ({value:f.id,label:typeof f.label === "string" ? f.label : f.id,disabled:f.disabled || isLoading || isBlocked}))} onChange={id => {const filter=filters.find(f=>f.id===id);if(filter) onFilterChange?.(filter);}} /> : null}
+        <SearchInput aria-label="Buscar conversas" placeholder={searchPlaceholder} value={searchValue} disabled={isLoading || isBlocked} onChange={event => onSearchChange?.(event.currentTarget.value)} />
+      </header>
+      <div className="tcrm-inbox-list__rows" ref={list}>
+        <span aria-hidden="true" className="tcrm-inbox-list__indicator" data-selection-indicator="" />
+        {isLoading ? <LoadingState title="Carregando conversas" variant="skeleton" /> : isBlocked ? <EmptyState title="Conversas indisponíveis" description={blockedReason} /> : !visibleRows.length ? <EmptyState title="Sem conversas" description="Nenhuma conversa encontrada com os filtros atuais." /> : visibleRows.map(row => <div key={row.id} className="tcrm-inbox-list__row" data-selected={conversationListRowKey(row,selectedId)} data-unread={row.unread || row.state === "unread"}>
+          <button className="tcrm-inbox-list__open" type="button" disabled={row.disabled || !onConversationSelect} aria-label={conversationListRowLabel(row)} aria-current={conversationListRowKey(row,selectedId) ? "true" : undefined} onClick={()=>onConversationSelect?.(row)}>
+            <span className="tcrm-inbox-list__avatar"><Avatar name={row.name} src={row.avatarSrc} size="sm" />{row.channel ? <span role="img" aria-label={conversationListChannelLabel(row.channel)}><Icon name={row.channel === "whatsapp" ? "whatsapp" : "message"} /></span> : null}</span>
+            <span className="tcrm-inbox-list__main"><span><strong>{row.name}</strong><time>{row.time}</time></span><span>{row.subject}</span><small>{row.preview}</small></span>
+          </button>
+          {onStarChange ? <IconButton className="tcrm-inbox-list__star" icon="star" label={`${row.starred ? "Desfavoritar" : "Favoritar"} conversa de ${row.name}`} aria-pressed={Boolean(row.starred)} disabled={row.disabled} size="sm" variant="ghost" onClick={()=>onStarChange(row)} /> : null}
+        </div>)}
+      </div>
+      {onPreviousPage || onNextPage ? <footer className="tcrm-inbox-list__pagination"><span>{rangeLabel}</span><IconButton label={previousLabel} icon="chevronLeft" onClick={onPreviousPage} disabled={!onPreviousPage || isLoading || isBlocked} size="sm" variant="ghost" /><IconButton label={nextLabel} icon="chevronRight" onClick={onNextPage} disabled={!onNextPage || isLoading || isBlocked} size="sm" variant="ghost" /></footer> : null}
+    </section>;
+  }
   const effectiveFilters = filters ?? (isCompact ? compactConversationListFilters : defaultConversationListFilters);
   const effectiveRows = rows ?? (isCompact ? compactConversationListRows : defaultConversationListRows);
   const effectiveRangeLabel = rangeLabel ?? (isCompact ? "1–6 de 24" : "1–5 de 5");

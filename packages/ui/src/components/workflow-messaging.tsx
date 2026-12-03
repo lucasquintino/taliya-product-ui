@@ -51,6 +51,7 @@ export type MessageBubbleVariant = "inbound" | "outbound" | "internal" | "failed
 export interface MessageBubbleProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: MessageBubbleVariant;
   sender?: React.ReactNode;
+  metaAuthor?: React.ReactNode;
   timestamp?: React.ReactNode;
   status?: "sent" | "delivered" | "read" | "pending" | "failed" | "locked";
   action?: React.ReactNode;
@@ -60,6 +61,7 @@ export interface MessageBubbleProps extends React.HTMLAttributes<HTMLDivElement>
 export function MessageBubble({
   variant = "inbound",
   sender,
+  metaAuthor,
   timestamp,
   status,
   action,
@@ -100,8 +102,9 @@ export function MessageBubble({
         </div>
       ) : null}
       <div className="tl-message-bubble__body">{children}</div>
-      {timestamp || effectiveStatus || action ? (
+      {timestamp || metaAuthor || effectiveStatus || action ? (
         <div className="tl-message-bubble__meta">
+          {metaAuthor ? <span className="tl-message-bubble__author">{metaAuthor}</span> : null}
           {timestamp ? <span>{timestamp}</span> : null}
           {effectiveStatus ? (
             <span
@@ -129,6 +132,9 @@ export interface ComposerInputProps
   defaultInternal?: boolean;
   onInternalChange?: (internal: boolean) => void;
   allowEmptySend?: boolean;
+  /** Enter sends; Shift+Enter and IME composition retain native text editing. */
+  sendOnEnter?: boolean;
+  sendIconOnly?: boolean;
   sending?: boolean;
   sendLabel?: string;
   attachLabel?: string;
@@ -145,6 +151,8 @@ export interface ComposerInputProps
 }
 
 export function ComposerInput({
+  sendOnEnter = false,
+  sendIconOnly = false,
   value,
   defaultValue = "",
   onValueChange,
@@ -216,7 +224,7 @@ export function ComposerInput({
           disabled={disabled}
           onChange={(event) => updateValue(event.currentTarget.value)}
           onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+            if (!event.nativeEvent.isComposing && event.key === "Enter" && ((event.metaKey || event.ctrlKey) || (sendOnEnter && !event.shiftKey))) {
               event.preventDefault();
               send();
             }
@@ -240,7 +248,7 @@ export function ComposerInput({
               pressed={currentInternal}
             />
           ) : null}
-          <Button
+          {sendIconOnly ? <IconButton className="tl-composer-input__send" label={sending ? "Enviando" : sendLabel} icon="send" disabled={!canSend} onClick={send} /> : <Button
             className="tl-composer-input__send"
             disabled={!canSend}
             leadingIcon={sending ? "loader" : "send"}
@@ -251,7 +259,7 @@ export function ComposerInput({
             variant="primary"
           >
             {sendLabel}
-          </Button>
+          </Button>}
           {sendTrailingControl}
         </span>
       </div>

@@ -1,3 +1,4 @@
+import { PortalTheme } from "../theme.js";
 import React, { useId } from "react";
 import * as RadixSelect from "@radix-ui/react-select";
 import { cn, Icon, type IconName, type IconProps, type Size } from "../foundation.js";
@@ -354,7 +355,7 @@ export function Select({
             <Icon name="chevronDown" size="var(--taliya-control-field-icon-size)" />
           </RadixSelect.Icon>
         </RadixSelect.Trigger>
-        <RadixSelect.Portal>
+        <RadixSelect.Portal><PortalTheme>
           <RadixSelect.Content
             className="tl-select-content"
             onCloseAutoFocus={(event) => {
@@ -374,7 +375,7 @@ export function Select({
               ))}
             </RadixSelect.Viewport>
           </RadixSelect.Content>
-        </RadixSelect.Portal>
+        </PortalTheme></RadixSelect.Portal>
       </RadixSelect.Root>
       {error || blockedReason || helperText ? (
         <span className="tl-field__hint" id={descriptionId}>

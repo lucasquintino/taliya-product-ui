@@ -1,5 +1,5 @@
 /** Reusable window, list-detail, and context-panel layouts. */
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Avatar,
   Button,
@@ -169,6 +169,7 @@ export function WorkListDetailPage({
 export type ThreePaneLayoutActivePane = "list" | "conversation" | "context";
 
 export function ThreePaneLayout({
+  layout = "default",
   activePane = "conversation",
   left,
   center,
@@ -179,6 +180,7 @@ export function ThreePaneLayout({
   className,
   ...props
 }: {
+  layout?: "default" | "inbox";
   activePane?: ThreePaneLayoutActivePane;
   left: React.ReactNode;
   center: React.ReactNode;
@@ -188,8 +190,37 @@ export function ThreePaneLayout({
   rightLabel?: string;
   className?: string;
 } & React.HTMLAttributes<HTMLDivElement>) {
+  const root = useRef<HTMLDivElement>(null);
+  const previousPane = useRef(activePane);
+  // quality: external-sync — source messages also switches panes from the measured container width.
+  useEffect(() => {
+    const node = root.current;
+    if (layout !== "inbox" || !node) return;
+    const measure = () => {
+      const width = node.getBoundingClientRect().width;
+      node.dataset.stacked = String(width < 900);
+      node.dataset.density = width < 1080 ? "compact" : "wide";
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => { observer.disconnect(); delete node.dataset.stacked; delete node.dataset.density; };
+  }, [layout]);
+  // quality: external-sync — when responsive panes hide a focused control, move focus into the active pane.
+  useEffect(() => {
+    const previousId = previousPane.current;
+    previousPane.current = activePane;
+    if (layout !== "inbox" || root.current?.dataset.stacked !== "true" || previousId === activePane) return;
+    const frame = requestAnimationFrame(() => {
+      const pane = root.current?.querySelector<HTMLElement>(`[data-pane="${activePane}"]`);
+      if (pane?.contains(document.activeElement)) return;
+      const selected = activePane === "list" ? pane?.querySelector<HTMLElement>('button[aria-current="true"]:not(:disabled)') : undefined;
+      (selected ?? pane?.querySelector<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex="0"]'))?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activePane, layout]);
   return (
-    <div className={cn("tcrm-three-pane-layout", className)} data-active-pane={activePane} data-component="ThreePaneLayout" data-state={activePane} {...props}>
+    <div ref={root} className={cn("tcrm-three-pane-layout", layout === "inbox" && "tcrm-three-pane-layout--inbox", className)} data-active-pane={activePane} data-component="ThreePaneLayout" data-state={activePane} {...props}>
       <aside aria-label={leftLabel} className="tcrm-three-pane-layout__left" data-pane="list">{left}</aside>
       <section aria-label={centerLabel} className="tcrm-three-pane-layout__center" data-pane="conversation">{center}</section>
       <aside aria-label={rightLabel} className="tcrm-three-pane-layout__right" data-pane="context">{right}</aside>
@@ -232,6 +263,7 @@ export interface ContextPanelTaskItem {
 }
 
 export interface ContextPanelProps extends CrmSurfaceProps {
+  layout?: "default" | "inbox";
   avatarSrc?: string;
   statusLabel?: React.ReactNode;
   facts?: ContextPanelFact[];
@@ -273,12 +305,13 @@ function ContextPanelSectionHeader({ title, actionLabel, onAction }: { title: Re
 }
 
 export function ContextPanel({
-  title = "Ana Silva",
+  layout = "default",
+  title = layout === "inbox" ? "Contato" : "Ana Silva",
   description,
   state = "success",
   statusLabel,
   avatarSrc,
-  facts = defaultContextPanelFacts,
+  facts = layout === "inbox" ? [] : defaultContextPanelFacts,
   historyItems = defaultContextPanelHistory,
   taskItems = defaultContextPanelTasks,
   agentStatus = "Copiloto sugeriu · envio autônomo bloqueado",
@@ -295,6 +328,20 @@ export function ContextPanel({
   const isBlocked = state === "blocked";
   const isEmpty = state === "empty";
   const resolvedStatusLabel = statusLabel ?? (state === "success" ? "aluna ativa" : state);
+
+  if (layout === "inbox") {
+    const unavailable = isBlocked || state === "unavailable";
+    return <aside className={cn("tcrm-inbox-context",className)} aria-label="Contexto da conversa" aria-busy={isLoading || undefined} {...props}>
+      {isLoading ? <LoadingState title="Carregando contexto" variant="skeleton" /> : unavailable ? <EmptyState title={isBlocked ? "Contexto bloqueado" : "Contexto indisponível"} /> : isEmpty ? <EmptyState title="Selecione uma conversa" /> : <>
+        <header><Avatar name={typeof title === "string" ? title : "Contato"} src={avatarSrc} size="lg" /><span><h3>{title}</h3>{description ? <small>{description}</small> : null}</span></header>
+        {statusLabel ? <Chip showDot={false}>{statusLabel}</Chip> : null}
+        <dl>{facts.map(fact=><div key={fact.id}><dt>{fact.label}</dt><dd>{fact.value}{fact.actionIcon ? <IconButton label={fact.actionLabel ?? String(fact.label)} icon={fact.actionIcon} size="sm" variant="ghost" disabled={!onFactAction} onClick={()=>onFactAction?.(fact.id)} /> : null}</dd></div>)}</dl>
+        {sections?.map(section=><section key={section.id}><h4>{section.title}</h4>{section.description}{section.meta}{section.action}</section>)}
+        {children}
+        {action ? <footer>{action}</footer> : null}
+      </>}
+    </aside>;
+  }
 
   if (isLoading) {
     return (

@@ -1,6 +1,7 @@
 import type { TokenRecord } from "./types.js";
 
 export const radiusTokens = {
+  "radius.modal": "26px",
   "radius.2xs": "6px",
   "radius.xs": "8px",
   "radius.sm": "12px",

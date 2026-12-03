@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, useId } from "react";
 import { cn, Icon, type ComponentTone, type IconName } from "../foundation.js";
+import { useSelectionIndicator } from "../hooks/motion.js";
 export interface TabItem {
   value: string;
   label: React.ReactNode;
@@ -32,6 +33,8 @@ export function Tabs({
   const generatedId = useId().replaceAll(":", "");
   const tabsIdBase = idBase ?? `tl-tabs-${generatedId}`;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  useSelectionIndicator(listRef);
   const [internalValue, setInternalValue] = useState(defaultValue ?? fallback);
   const currentValue = value ?? internalValue;
   const currentItem = useMemo(
@@ -90,7 +93,8 @@ export function Tabs({
 
   return (
     <div className={cn("tl-tabs", compact && "tl-tabs--compact", className)}>
-      <div aria-label={ariaLabel} className="tl-tabs__list" role="tablist">
+      <div aria-label={ariaLabel} className="tl-tabs__list" ref={listRef} role="tablist">
+        <span aria-hidden="true" className="tl-tabs__indicator" data-selection-indicator="" />
         {items.map((item, index) => (
           <button
             aria-selected={item.value === currentValue}

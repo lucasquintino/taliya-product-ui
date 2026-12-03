@@ -1,6 +1,17 @@
 import type { TokenRecord } from "./types.js";
 
 export const surfaceTokens = {
+  "surface.inverse-control": "color-mix(in srgb, var(--taliya-color-text-on-ink) 12%, transparent)",
+  "surface.inverse-control-hover": "color-mix(in srgb, var(--taliya-color-text-on-ink) 22%, transparent)",
+  "surface.glass": "var(--taliya-surface-panel)",
+  "surface.glass-strong": "var(--taliya-surface-panel-strong)",
+  "surface.glass-rim": "rgba(255, 255, 255, 0.92)",
+  "surface.product-dock": "var(--taliya-color-text-primary)",
+  "surface.dock-indicator": "var(--taliya-color-text-inverse)",
+  "surface.ink-button": "var(--taliya-color-text-primary)",
+  "surface.mesh-a": "#e1e1de",
+  "surface.mesh-b": "#f9f9f7",
+  "surface.mesh-c": "#e6e6e3",
   "surface.modal": "var(--taliya-raw-white)",
   "surface.app": "#E4E4E4",
   "surface.app-cool": "#E4E6EA",

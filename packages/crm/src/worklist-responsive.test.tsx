@@ -8,6 +8,19 @@ const columns = [{ key: 'name', header: 'Nome', sortable: true }, { key: 'origin
 const mobileLayout = { primaryKey: 'name', rowLabel: (row: typeof rows[number]) => `Abrir ${row.name}` };
 afterEach(cleanup);
 
+it('selects only the visible page and disables batch selection when the source is blocked', () => {
+  const selectPage = vi.fn();
+  const props = { ariaLabel: 'Interessados', rows, columns, selectable: true, selectedRowIds: ['outside-page', 'b'], onSelectAll: selectPage };
+  const { rerender } = render(<CrmWorklistTable {...props} />);
+  const pageSelection = screen.getByRole('checkbox', { name: 'Selecionar registros desta página' });
+  expect(pageSelection).toBePartiallyChecked();
+  fireEvent.click(pageSelection);
+  expect(selectPage).toHaveBeenCalledExactlyOnceWith(['b', 'a'], true);
+  rerender(<CrmWorklistTable {...props} state="blocked" />);
+  expect(pageSelection).toBeDisabled();
+  expect(screen.getByRole('checkbox', { name: 'Selecionar linha a' })).toBeDisabled();
+});
+
 it('uses the same identities, selection and sorted records in cards and table', () => {
   const open = vi.fn(), select = vi.fn();
   render(<CrmWorklistTable ariaLabel="Interessados" rows={rows} columns={columns} mobileLayout={{...mobileLayout, visibleKeys: []}} selectedRowId="a" selectable selectedRowIds={['b']} onRowSelect={open} onSelectionChange={select} />);

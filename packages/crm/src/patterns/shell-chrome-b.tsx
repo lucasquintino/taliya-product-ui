@@ -1,6 +1,6 @@
 /** CRM shell chrome: sidebar and global navigation controls. */
-import React from "react";
-import { Avatar, IconButton, NavPill, PrimitiveButton, cn } from "@taliya/ui";
+import React, { useRef } from "react";
+import { Avatar, IconButton, NavPill, PrimitiveButton, cn, useSelectionIndicator } from "@taliya/ui";
 import type { AvatarProps } from "@taliya/ui";
 import { crmEmptyShellNavItems, crmEmptyShellSidebarItems, crmEmptyShellSidebarUtilityItems } from "./shell-foundation.js";
 import type { CrmShellNavItem, CrmShellSidebarItem } from "./shell-foundation.js";
@@ -65,6 +65,7 @@ export function CrmTopbarNavChip({
   return (
     <NavPill
       active={item.active}
+      count={item.count}
       aria-label={item.description ? `${item.label} · ${item.description}` : undefined}
       title={item.description}
       aria-current={item.active ? "page" : undefined}
@@ -88,20 +89,22 @@ export function CrmShellTopNav({
   items = crmEmptyShellNavItems,
   className,
   onChange,
-  selectionMode = "auto"
+  selectionMode = "auto",
+  animated = false
 }: {
   items?: CrmShellNavItem[];
   className?: string;
   onChange?: (id: string) => void;
   selectionMode?: "auto" | "none";
+  animated?: boolean;
 }) {
+  const track = useRef<HTMLDivElement>(null);
+  useSelectionIndicator(track, animated, true);
   const activeItem = selectionMode === "none"
     ? undefined
     : items.find((item) => item.active && !item.disabled) ?? items.find((item) => !item.disabled) ?? items[0];
 
-  return (
-    <nav className={cn("tcrm-empty-shell-nav", className)} aria-label="Seções">
-      {items.map((item) => {
+  const buttons = items.map((item) => {
         const isActive = item.id === activeItem?.id;
 
         return (
@@ -113,7 +116,16 @@ export function CrmShellTopNav({
             }}
           />
         );
-      })}
+      });
+
+  return (
+    <nav className={cn("tcrm-empty-shell-nav", className)} aria-label="Seções">
+      {animated ? <div className="tcrm-corbel-nav__track" ref={track}>
+        {buttons}
+        <div aria-hidden="true" className="tcrm-corbel-nav__indicator" data-selection-indicator="">
+          {items.map(item => <span className="tcrm-corbel-nav__label" key={item.id}>{item.label}{item.count ? <span className="tl-nav-pill__count">{item.count}</span> : null}</span>)}
+        </div>
+      </div> : buttons}
     </nav>
   );
 }

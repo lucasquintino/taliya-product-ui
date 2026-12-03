@@ -7,6 +7,18 @@ export interface CrmComponentDefinition {
 }
 
 export const crmComponentRegistry = [
+  { name: "AnalyticsDashboard", family: "Operational", priority: "P1" },
+  { name: "ProviderCatalog", family: "Settings", priority: "P1" },
+  { name: "AccountSettings", family: "Settings", priority: "P1" },
+  { name: "BillingOverview", family: "Billing", priority: "P1" },
+  { name: "HelpCenter", family: "Support", priority: "P1" },
+  { name: "FeedbackWorkspace", family: "Support", priority: "P1" },
+  { name: "CampaignEditor", family: "Commercial", priority: "P1" },
+  { name: "CampaignWorkspace", family: "Commercial", priority: "P1" },
+  { name: "WorkflowWorkspace", family: "Automation", priority: "P1" },
+  { name: "CommandSearch", family: "Shell / Controls", priority: "P1" },
+  { name: "NotificationPanel", family: "Shell / Controls", priority: "P1" },
+  { name: "RecordProfile", family: "Operational", priority: "P1" },
   { name: "CrmProductShell", family: "Shell", priority: "P0" },
   { name: "JourneyShellCanvas", family: "Shell", priority: "P1" },
   { name: "CrmBrowserTrafficLights", family: "Shell / Browser Chrome", priority: "P0" },

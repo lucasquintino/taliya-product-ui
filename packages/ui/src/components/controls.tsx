@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn, Icon, type IconName } from "../foundation.js";
 import { IconButton } from "../primitives/button.js";
+import * as RadixPopover from "@radix-ui/react-popover";
+import { PortalTheme, useProductAppearance } from "../theme.js";
+import { useOverlayMotion } from "../hooks/overlay-motion.js";
 export interface DropdownAction {
   label: string;
   icon?: IconName;
@@ -28,117 +31,41 @@ export interface DropdownMenuProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export function DropdownMenu({
-  label = "Abrir menu",
-  actions,
-  className,
-  triggerIcon = "more",
-  trigger,
-  align = "end",
-  open,
-  defaultOpen = false,
-  onOpenChange
-}: DropdownMenuProps) {
+export function DropdownMenu({ label = "Abrir menu", actions, className, triggerIcon = "more", trigger, align = "end", open, defaultOpen = false, onOpenChange }: DropdownMenuProps) {
   const menuId = useId();
+  const corbel = useProductAppearance()?.theme === "corbel";
+  const motion = useOverlayMotion("popover");
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
-
-  const setTriggerNode = useCallback((node: HTMLButtonElement | null) => {
-    triggerRef.current = node;
-  }, []);
-
-  const setOpen = useCallback((nextOpen: boolean) => {
-    if (open === undefined) {
-      setInternalOpen(nextOpen);
-    }
-    onOpenChange?.(nextOpen);
-  }, [onOpenChange, open]);
-
-  // quality: external-sync â€” document-level pointer listener closes the menu outside its owned container.
+  const setTriggerNode = useCallback((node: HTMLButtonElement | null) => { triggerRef.current = node; }, []);
+  const setOpen = useCallback((next: boolean) => { if (open === undefined) setInternalOpen(next); onOpenChange?.(next); }, [onOpenChange, open]);
+  // quality: external-sync — legacy inline menus own dismissal; portaled menus use Radix.
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [isOpen, setOpen]);
-
-  // quality: external-sync â€” requestAnimationFrame moves focus into the newly opened menu for keyboard users.
+    if (!isOpen || corbel) return;
+    const outside = (event: PointerEvent) => { if (!containerRef.current?.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [isOpen, corbel, setOpen]);
+  // quality: external-sync — focus an inline menu after mounting and cancel the scheduled frame.
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    window.requestAnimationFrame(() => {
-      const firstEnabledItem = itemRefs.current.find((item) => item && !item.disabled);
-      firstEnabledItem?.focus();
-    });
-  }, [isOpen]);
-
-  const focusMenuItem = (currentIndex: number, direction: 1 | -1) => {
-    const enabledItems = itemRefs.current
-      .map((item, index) => ({ item, index }))
-      .filter(({ item }) => item && !item.disabled);
-    const currentEnabledIndex = enabledItems.findIndex(({ index }) => index === currentIndex);
-    const nextEnabledIndex =
-      currentEnabledIndex === -1
-        ? 0
-        : (currentEnabledIndex + direction + enabledItems.length) % enabledItems.length;
-    enabledItems[nextEnabledIndex]?.item?.focus();
+    if (!isOpen || corbel) return;
+    const frame = requestAnimationFrame(() => itemRefs.current.find(item => item && !item.disabled)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, corbel]);
+  const focusMenuItem = (current: number, direction: number) => {
+    const enabled = itemRefs.current.map((item, index) => ({ item, index })).filter(({ item }) => item && !item.disabled);
+    const currentIndex = enabled.findIndex(item => item.index === current);
+    const index = currentIndex < 0 ? 0 : (currentIndex + direction + enabled.length) % enabled.length;
+    enabled[index]?.item?.focus();
   };
-
-  return (
-    <div
-      className={cn("tl-menu", `tl-menu--${align}`, isOpen && "tl-menu--open", className)}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          setOpen(false);
-        }
-      }}
-      ref={containerRef}
-    >
-      {trigger ? trigger({
-        id: menuId,
-        isOpen,
-        label,
-        onClick: () => setOpen(!isOpen),
-        onKeyDown: (event) => {
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }
-      }) : (
-        <IconButton
-          aria-controls={menuId}
-          aria-expanded={isOpen}
-          aria-haspopup="menu"
-          icon={triggerIcon}
-          label={label}
-          onClick={() => setOpen(!isOpen)}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              setOpen(true);
-            }
-          }}
-          ref={setTriggerNode}
-        />
-      )}
-      <div className="tl-menu__content" hidden={!isOpen} id={menuId} role="menu">
-        {actions.map((action, index) => (
+  const toggle = () => { if (!corbel) setOpen(!isOpen); };
+  const triggerControl = trigger ? trigger({ id: menuId, isOpen, label, onClick: toggle, onKeyDown: event => { if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); } } }) : <IconButton ref={setTriggerNode} aria-controls={isOpen ? menuId : undefined} aria-expanded={isOpen} aria-haspopup="menu" icon={triggerIcon} label={label} onClick={toggle} onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); } }} />;
+  const items = actions.map((action, index) => (
           <button
-            aria-checked={action.selected || undefined}
+            aria-checked={corbel ? action.selected : action.selected || undefined}
             className={cn(
               "tl-menu__item",
               action.destructive && "tl-menu__item--destructive",
@@ -177,16 +104,16 @@ export function DropdownMenu({
             ref={(node) => {
               itemRefs.current[index] = node;
             }}
-            role="menuitem"
+            role={corbel && action.selected !== undefined ? "menuitemcheckbox" : "menuitem"}
             type="button"
           >
             {action.icon ? <Icon name={action.icon} size="var(--taliya-control-menu-icon-size)" /> : null}
             <span>{action.label}</span>
           </button>
-        ))}
-      </div>
-    </div>
-  );
+        ));
+  const rootClass = cn("tl-menu", `tl-menu--${align}`, isOpen && "tl-menu--open", className);
+  if (corbel) return <RadixPopover.Root open={isOpen} onOpenChange={setOpen}><div className={rootClass} ref={containerRef}><RadixPopover.Trigger asChild>{triggerControl}</RadixPopover.Trigger><RadixPopover.Portal><PortalTheme><RadixPopover.Content ref={motion} className="tl-menu__content" data-corbel-menu id={menuId} role="menu" aria-label={label} align={align} sideOffset={8} onOpenAutoFocus={event => { event.preventDefault(); itemRefs.current.find(item => item && !item.disabled)?.focus(); }}>{items}</RadixPopover.Content></PortalTheme></RadixPopover.Portal></div></RadixPopover.Root>;
+  return <div className={rootClass} ref={containerRef} onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>{triggerControl}<div className="tl-menu__content" hidden={!isOpen} id={menuId} role="menu">{items}</div></div>;
 }
 
 export function ActionMenu(props: DropdownMenuProps) {

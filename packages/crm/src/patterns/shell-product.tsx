@@ -1,6 +1,6 @@
 /** Product shell contract and composition. */
-import React from "react";
-import { cn } from "@taliya/ui";
+import React, { useRef } from "react";
+import { cn, ProductThemeProvider, useProductEntrance } from "@taliya/ui";
 import { crmEmptyShellNavItems, crmEmptyShellSidebarItems, crmEmptyShellSidebarUtilityItems } from "./shell-foundation.js";
 import type {
   CrmShellNavItem,
@@ -44,6 +44,8 @@ export interface CrmProductShellProps {
   frame?: CrmProductShellFrame;
   /** Opt-in consumer appearance; existing shells keep their layout. */
   appearance?: "default" | "corbel";
+  palette?: "mono" | "pastel" | "ocean" | "sage";
+  colorMode?: "light" | "dark";
   brand?: CrmProductShellBrand;
   navItems?: CrmShellNavItem[];
   sidebarItems?: CrmShellSidebarItem[];
@@ -77,6 +79,8 @@ export function CrmProductShell({
   variant = "crm",
   frame = "fullscreen",
   appearance = "default",
+  palette = "mono",
+  colorMode = "light",
   brand,
   navItems = crmEmptyShellNavItems,
   sidebarItems = crmEmptyShellSidebarItems,
@@ -104,6 +108,8 @@ export function CrmProductShell({
   onSidebarSelect,
   onSidebarUtilitySelect
 }: CrmProductShellProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const navigate = useProductEntrance(root, title, appearance === "corbel", onNavChange);
   const resolvedRegions: Required<CrmProductShellRegions> = {
     browserChrome: regions?.browserChrome ?? true,
     sidebar: regions?.sidebar ?? true,
@@ -153,7 +159,11 @@ export function CrmProductShell({
           <div className="tcrm-product-shell-page-header__copy">
             {pageHeaderBreadcrumb ? <div className="tcrm-product-shell-page-header__breadcrumb">{pageHeaderBreadcrumb}</div> : null}
             {brand?.title ? <span className="tcrm-product-shell-page-header__brand">{brand.title}</span> : null}
-            <h1>{title}</h1>
+            {appearance === "corbel" ? <h1 aria-label={title}>
+              {title.split(/(\s+)/).map((word, index) => /^\s+$/.test(word) ? word : <span aria-hidden="true" className="tcrm-corbel-title__word" key={`${index}-${word}`}>
+                {[...word].map((character, characterIndex) => <span className="tcrm-corbel-title__character" key={characterIndex}>{character}</span>)}
+              </span>)}
+            </h1> : <h1>{title}</h1>}
             {subtitle || brand?.subtitle ? <p>{subtitle ?? brand?.subtitle}</p> : null}
             {pageHeaderMeta ? <div className="tcrm-product-shell-page-header__meta">{pageHeaderMeta}</div> : null}
           </div>
@@ -168,13 +178,18 @@ export function CrmProductShell({
 
   if (appearance === "corbel") {
     return (
+      <ProductThemeProvider theme="corbel" palette={palette} colorMode={colorMode}>
       <div
         className={cn("tcrm-corbel-shell", `tcrm-corbel-shell--${frame}`, !resolvedRegions.sidebar && "tcrm-corbel-shell--no-dock", className)}
         data-component="CrmProductShell"
         data-shell-variant={variant}
         data-shell-appearance="corbel"
         data-taliya-theme="corbel"
+        data-palette={palette}
+        data-color-mode={colorMode}
+        ref={root}
       >
+        <div aria-hidden="true" className="tcrm-corbel-shell__mesh"><i /><i /><i /></div>
         {resolvedRegions.browserChrome ? <CrmBrowserChrome url={browserUrl} /> : null}
         {showTopbar ? (
           <header className="tcrm-corbel-shell__topbar">
@@ -184,7 +199,10 @@ export function CrmProductShell({
               {resolvedRegions.backButton ? <CrmShellBackButton onClick={onBack} /> : null}
             </div>
             <div className="tcrm-corbel-shell__destinations">
-              {resolvedRegions.topNav ? <CrmShellTopNav items={navItems} onChange={onNavChange} selectionMode={topNavSelection} /> : null}
+              {resolvedRegions.topNav ? <CrmShellTopNav animated items={navItems} onChange={id => {
+                if (navItems.some(item => item.active && item.id === id)) onNavChange?.(id);
+                else navigate(id);
+              }} selectionMode={topNavSelection} /> : null}
               {topbarCenter}
             </div>
             <div className="tcrm-corbel-shell__actions">
@@ -195,13 +213,14 @@ export function CrmProductShell({
         ) : null}
         {resolvedRegions.sidebar ? (
           <aside className="tcrm-corbel-shell__dock" aria-label="Ferramentas">
-            <CrmSidebarNavigation items={sidebarItems} onSelect={onSidebarSelect} />
-            {utilityItems.length > 0 ? <CrmSidebarUtilityNavigation items={utilityItems} onSelect={onSidebarUtilitySelect ?? onSidebarSelect} /> : null}
+            <CrmSidebarNavigation tooltips items={sidebarItems} onSelect={onSidebarSelect} />
+            {utilityItems.length > 0 ? <CrmSidebarUtilityNavigation tooltips items={utilityItems} onSelect={onSidebarUtilitySelect ?? onSidebarSelect} /> : null}
           </aside>
         ) : null}
         <main className="tcrm-corbel-shell__main">{pageContent}</main>
         {drawer}
       </div>
+      </ProductThemeProvider>
     );
   }
 

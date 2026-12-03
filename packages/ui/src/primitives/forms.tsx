@@ -3,6 +3,7 @@ import { cn, Icon } from "../foundation.js";
 import { Button, IconButton, type ButtonProps } from "./button.js";
 import { Input } from "./field-controls.js";
 import type { InputProps } from "./field-controls.js";
+import { useSelectionIndicator } from "../hooks/motion.js";
 
 export { FieldStack, Input, Select, TagInput, Textarea } from "./field-controls.js";
 export type {
@@ -155,8 +156,11 @@ export function SegmentedControl({
   variant?: "default" | "shell";
   className?: string;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  useSelectionIndicator(root);
   return (
-    <div aria-label={label} className={cn("tl-segmented", compact && "tl-segmented--compact", variant !== "default" && `tl-segmented--${variant}`, className)} role="group">
+    <div aria-label={label} className={cn("tl-segmented", compact && "tl-segmented--compact", variant !== "default" && `tl-segmented--${variant}`, className)} ref={root} role="group">
+      <span aria-hidden="true" className="tl-segmented__indicator" data-selection-indicator="" />
       {options.map((option) => (
         <button
           aria-current={option.current === true ? "page" : option.current || undefined}
@@ -236,7 +240,7 @@ export function FieldGrid({ columns = 2, className, ...props }: FieldGridProps) 
 }
 
 export interface ContentGridProps extends React.HTMLAttributes<HTMLDivElement> {
-  columns?: 1 | 2 | 3;
+  columns?: 1 | 2 | 3 | 4;
 }
 
 export function ContentGrid({ columns = 2, className, ...props }: ContentGridProps) {

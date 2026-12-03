@@ -34,6 +34,9 @@ export interface DataTableProps<T extends { id: string }> {
   sort?: DataTableSortState;
   onSortChange?: (sort: DataTableSortState) => void;
   onRowSelect?: (rowId: string, selected: boolean) => void;
+  /** Batch selection is explicitly scoped to the supplied page, not the full query. */
+  onSelectAll?: (rowIds: string[], selected: boolean) => void;
+  selectionDisabled?: boolean;
   onRowClick?: (row: T) => void;
   rowActions?: (row: T) => React.ReactNode;
   actionColumnWidth?: React.CSSProperties["width"];
@@ -56,12 +59,15 @@ export function DataTable<T extends { id: string }>({
   sort,
   onSortChange,
   onRowSelect,
+  onSelectAll,
+  selectionDisabled = false,
   onRowClick,
   rowActions,
   actionColumnWidth,
   pagination,
   className
 }: DataTableProps<T>) {
+  const selectedPageCount = rows.filter(row => selectedRowIds.includes(row.id)).length;
   const handleSortChange = (column: DataTableColumn<T>) => {
     if (!column.sortable) return;
 
@@ -97,7 +103,13 @@ export function DataTable<T extends { id: string }>({
           <tr>
             {selectable ? (
               <th className="tl-table__select-cell" scope="col">
-                <span className="tl-table__sr-only">Selecionar</span>
+                {onSelectAll ? <Checkbox
+                  aria-label="Selecionar registros desta página"
+                  checked={rows.length > 0 && selectedPageCount === rows.length}
+                  indeterminate={selectedPageCount > 0 && selectedPageCount < rows.length}
+                  disabled={selectionDisabled}
+                  onChange={event => onSelectAll(rows.map(row => row.id), event.target.checked)}
+                /> : <span className="tl-table__sr-only">Selecionar</span>}
               </th>
             ) : null}
             {columns.map((column) => {
@@ -158,6 +170,7 @@ export function DataTable<T extends { id: string }>({
                   <Checkbox
                     aria-label={`Selecionar linha ${row.id}`}
                     checked={selectedRowIds.includes(row.id)}
+                    disabled={selectionDisabled}
                     onChange={(event) => onRowSelect?.(row.id, event.target.checked)}
                   />
                 </td>

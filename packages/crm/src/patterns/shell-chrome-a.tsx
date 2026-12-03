@@ -1,5 +1,6 @@
 /** CRM shell chrome, browser toolbar, and primary navigation. */
 import React from "react";
+import { spacingTokens } from "@taliya/tokens";
 import {
   Avatar,
   Icon,
@@ -7,6 +8,7 @@ import {
   NavPill,
   PrimitiveButton,
   TaliyaLogo,
+  Tooltip,
   cn
 } from "@taliya/ui";
 import type { IconName } from "@taliya/ui";
@@ -240,8 +242,9 @@ export function CrmShellRoundButton(props: CrmShellIconButtonProps) {
   return <CrmShellIconButton {...props} />;
 }
 
-export function CrmSidebarFloatingButton({ className, ...props }: CrmShellIconButtonProps) {
-  return <CrmShellIconButton className={cn("tcrm-sidebar-floating-button", className)} {...props} />;
+export function CrmSidebarFloatingButton({ className, tooltip = false, ...props }: CrmShellIconButtonProps & { tooltip?: boolean }) {
+  const button = <CrmShellIconButton className={cn("tcrm-sidebar-floating-button", className)} {...props} {...(tooltip ? { title: undefined } : {})} />;
+  return tooltip && !props.disabled ? <Tooltip label={props.label} showArrow={false} side="right" sideOffset={parseFloat(spacingTokens["space.3-half"])} delayDuration={0} className="tcrm-dock-tooltip">{button}</Tooltip> : button;
 }
 
 export function CrmTopbarActionButton({ className, ...props }: CrmShellIconButtonProps) {
@@ -249,10 +252,12 @@ export function CrmTopbarActionButton({ className, ...props }: CrmShellIconButto
 }
 
 export function CrmSidebarNavigation({
+  tooltips = false,
   items = crmEmptyShellSidebarItems,
   className,
   onSelect
 }: {
+  tooltips?: boolean;
   items?: CrmShellSidebarItem[];
   className?: string;
   onSelect?: (item: CrmShellSidebarItem) => void;
@@ -261,6 +266,7 @@ export function CrmSidebarNavigation({
     <nav className={cn("tcrm-empty-shell-sidebar__nav", className)} aria-label="Navegação do CRM">
       {items.map((item) => (
         <CrmSidebarFloatingButton
+          tooltip={tooltips}
           alert={item.alert}
           aria-current={item.active ? "page" : undefined}
           disabled={item.disabled}
@@ -276,10 +282,12 @@ export function CrmSidebarNavigation({
 }
 
 export function CrmSidebarUtilityNavigation({
+  tooltips = false,
   items = crmEmptyShellSidebarUtilityItems,
   className,
   onSelect
 }: {
+  tooltips?: boolean;
   items?: CrmShellSidebarItem[];
   className?: string;
   onSelect?: (item: CrmShellSidebarItem) => void;
@@ -288,6 +296,7 @@ export function CrmSidebarUtilityNavigation({
     <nav className={cn("tcrm-empty-shell-sidebar__utility", className)} aria-label="Preferências visuais">
       {items.map((item) => (
         <CrmSidebarFloatingButton
+          tooltip={tooltips}
           alert={item.alert}
           aria-current={item.active ? "page" : undefined}
           disabled={item.disabled}

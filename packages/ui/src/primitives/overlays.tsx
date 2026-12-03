@@ -1,11 +1,14 @@
-import React from "react";
+import { PortalTheme } from "../theme.js";
+import React, { useRef } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { cn } from "../foundation.js";
 import { IconButton } from "./button.js";
 import { Badge, InlineAlert } from "./feedback.js";
 import { LoadingState } from "../components/state-list.js";
 import { Modal, type ModalProps } from "./modal.js";
+import { useOverlayMotion } from "../hooks/overlay-motion.js";
 export interface DrawerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "onChange"> {
+  width?: "default" | "wide";
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -27,6 +30,7 @@ export interface DrawerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 }
 
 export function Drawer({
+  width = "default",
   open,
   defaultOpen,
   onOpenChange,
@@ -49,6 +53,8 @@ export function Drawer({
   children,
   ...props
 }: DrawerProps) {
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const motion = useOverlayMotion("drawer");
   const accessibleDescription = description ?? (typeof title === "string" ? `Detalhes de ${title}.` : "Detalhes do painel.");
   const header = title ? (
     <DrawerHeader
@@ -79,13 +85,21 @@ export function Drawer({
   return (
     <RadixDialog.Root defaultOpen={defaultOpen} modal={modal} onOpenChange={onOpenChange} open={open}>
       {trigger ? <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger> : null}
-      <RadixDialog.Portal>
+      <RadixDialog.Portal><PortalTheme>
         <RadixDialog.Overlay className={cn("tl-overlay", "tl-drawer-overlay", overlayClassName)} />
         <RadixDialog.Content
-          className={cn("tl-drawer", className)}
+          ref={motion}
+          className={cn("tl-drawer", width === "wide" && "tl-drawer--wide", className)}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
             (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+          }}
+          onCloseAutoFocus={(event) => {
+            if (!trigger && previousFocus.current?.isConnected) {
+              event.preventDefault();
+              previousFocus.current.focus({ preventScroll: true });
+            }
           }}
           onEscapeKeyDown={(event) => {
             if (!dismissible) event.preventDefault();
@@ -104,7 +118,7 @@ export function Drawer({
           {body}
           {drawerFooter}
         </RadixDialog.Content>
-      </RadixDialog.Portal>
+      </PortalTheme></RadixDialog.Portal>
     </RadixDialog.Root>
   );
 }

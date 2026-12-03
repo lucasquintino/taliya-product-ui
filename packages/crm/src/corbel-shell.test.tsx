@@ -2,8 +2,18 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CrmProductShell } from './patterns/shell-product';
+import { Drawer } from '@taliya/ui';
 
 afterEach(cleanup);
+
+it('keeps portaled record details inside the shell theme without changing the document theme', () => {
+  render(<CrmProductShell appearance="corbel" palette="sage" colorMode="dark" title="Registros" regions={{ topbar: false, sidebar: false, browserChrome: false }} drawer={<Drawer open title="Registro sintético">Detalhes preparados</Drawer>} />);
+  const dialog = screen.getByRole('dialog', { name: 'Registro sintético' });
+  expect(dialog.closest('[data-taliya-theme="corbel"]')).not.toBeNull();
+  expect(dialog.closest('[data-taliya-theme="corbel"]')).toHaveAttribute('data-palette', 'sage');
+  expect(dialog.closest('[data-taliya-theme="corbel"]')).toHaveAttribute('data-color-mode', 'dark');
+  expect(document.documentElement).not.toHaveAttribute('data-taliya-theme');
+});
 
 describe('Corbel shell opt-in', () => {
   it('preserves the default shell and its caller-controlled regions', () => {

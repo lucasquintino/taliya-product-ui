@@ -4,3 +4,9 @@
 @import "./styles/domains.css";
 @import "./styles/corbel-shell.css";
 @import "./styles/corbel-worklist.css";
+@import "./styles/corbel-tools-profile.css";
+@import "./styles/corbel-inbox.css";
+@import "./styles/corbel-analytics.css";
+@import "./styles/corbel-administration.css";
+@import "./styles/corbel-help-feedback.css";
+@import "./styles/corbel-campaign-workflow.css";

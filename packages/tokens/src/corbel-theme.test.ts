@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allTokens, tokenToCssVar } from './index';
 import { corbelThemeOverrides, expandThemeAliases } from './corbelTheme';
+import { corbelPaletteOverrides } from './corbelPalettes';
 
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
 function luminance(hex: string) {
@@ -37,6 +38,12 @@ describe('Corbel semantic theme boundary', () => {
     expect(contrast(corbelThemeOverrides['color.text.inverse'], ink)).toBeGreaterThanOrEqual(4.5);
     for (const status of ['success', 'warning', 'danger'] as const) {
       expect(contrast(corbelThemeOverrides[`status.${status}.fg`], corbelThemeOverrides[`status.${status}.bg`])).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const palette of ['mono', 'pastel', 'ocean', 'sage'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        const colors = corbelPaletteOverrides(palette, mode);
+        expect(contrast(colors['color.text.primary']!, colors['surface.product-drawer']!)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });

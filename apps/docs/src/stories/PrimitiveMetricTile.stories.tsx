@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta } from "@storybook/react-vite";
 
-import { MetricTile } from "@taliya/ui";
+import { Button, MetricTile, ProductThemeProvider, Stack } from "@taliya/ui";
 
 import { batch8SourceDescription, PrimitivePage, SourcePanel } from "./PrimitiveStoryUtils";
 
@@ -43,3 +43,18 @@ export function AllStates() {
     </PrimitivePage>
   );
 }
+
+
+export function CorbelCounter() {
+  const [value, setValue] = useState<number | null>(24);
+  return <ProductThemeProvider theme="corbel"><div data-taliya-theme="corbel" style={{padding:"var(--taliya-space-6)"}}><Stack>
+    <MetricTile label="Observações sintéticas" value={value ?? "Indisponível"} helperText="Somente valores fornecidos; sem contador live ou fonte conectada." />
+    <Button onClick={() => setValue(48)}>Fornecer48</Button>
+    <Button onClick={() => setValue(72)}>Fornecer72</Button>
+    <Button onClick={() => setValue(null)}>Fonte indisponível</Button>
+    <Button onClick={() => setValue(24)}>Fornecer24</Button>
+  </Stack></div></ProductThemeProvider>;
+}
+
+// This variant is driven explicitly; the legacy automatic first click would change its initial observation.
+CorbelCounter.play = async () => {};

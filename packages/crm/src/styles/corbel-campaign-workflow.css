@@ -1,0 +1,396 @@
+/* Corbel email/automations composition anatomy, recovered JS/CSS provenance retained in audit. */
+.tcrm-campaigns,
+.tcrm-workflows {
+  display: grid;
+  gap: var(--taliya-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.tcrm-campaigns > *,
+.tcrm-workflows > * {
+  min-width: 0;
+}
+.tcrm-workspace-metrics {
+  display: grid;
+  gap: var(--taliya-space-4);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tcrm-workspace-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--taliya-space-3);
+}
+.tcrm-workspace-toolbar > :last-child {
+  margin-left: auto;
+}
+.tcrm-workspace-toolbar .tl-search-input {
+  width: var(--taliya-layout-provider-card-min-width);
+}
+.tcrm-campaigns h2,
+.tcrm-workflows h2,
+.tcrm-workflows h3 {
+  font-size: var(--taliya-type-section-title-size);
+  font-weight: var(--taliya-type-body-strong-weight);
+  margin: 0;
+}
+.tcrm-campaigns small,
+.tcrm-workflows small,
+.tcrm-campaign-preview small {
+  color: var(--taliya-color-text-muted);
+  font-size: var(--taliya-type-caption-size);
+}
+.tcrm-campaigns__table.tl-card {
+  overflow: hidden;
+  padding: 0;
+}
+.tcrm-campaigns__table > header {
+  align-items: center;
+  display: flex;
+  gap: var(--taliya-space-3);
+  justify-content: space-between;
+  padding: var(--taliya-space-5);
+}
+.tcrm-campaigns__table .tl-data-table {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.tcrm-campaigns__identity {
+  display: grid;
+  gap: var(--taliya-space-1);
+  min-width: 0;
+}
+.tcrm-campaigns__identity strong {
+  font-weight: var(--taliya-type-body-strong-weight);
+}
+.tcrm-campaign-preview__meta,
+.tcrm-campaign-preview__toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--taliya-space-3);
+  justify-content: space-between;
+}
+.tcrm-campaign-preview__meta {
+  justify-content: start;
+}
+.tcrm-campaign-preview__frame {
+  background: var(--taliya-surface-control);
+  border: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  border-radius: var(--taliya-radius-card);
+  margin-top: var(--taliya-space-2-half);
+  overflow: hidden;
+  padding: var(--taliya-space-3-half);
+}
+.tcrm-campaign-preview__mail {
+  background: var(--taliya-surface-glass-strong);
+  border: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  border-radius: var(--taliya-radius-control);
+  margin-inline: auto;
+  overflow: hidden;
+}
+.tcrm-campaign-preview__frame[data-device="mobile"]
+  .tcrm-campaign-preview__mail {
+  border: var(--taliya-space-2-half) solid var(--taliya-surface-ink-button);
+  border-radius: var(--taliya-radius-window);
+  max-width: var(--taliya-layout-campaign-mobile-width);
+}
+.tcrm-campaign-preview__mail > header {
+  align-items: center;
+  border-bottom: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--taliya-space-2-half);
+  padding: var(--taliya-space-3) var(--taliya-space-4);
+}
+.tcrm-campaign-preview__mail > header > span {
+  display: grid;
+  gap: var(--taliya-space-half);
+}
+.tcrm-campaign-preview__mail > header > small {
+  margin-left: auto;
+}
+.tcrm-campaign-preview__mail > header > div {
+  display: grid;
+  gap: var(--taliya-space-half);
+  width: 100%;
+}
+.tcrm-campaign-preview__body {
+  overflow-wrap: anywhere;
+  padding: var(--taliya-space-6);
+}
+.tcrm-campaign-preview__body h2 {
+  font-size: var(--taliya-type-dialog-title-size);
+}
+.tcrm-campaign-preview__frame {
+  box-sizing: border-box;
+  padding: 0;
+  position: relative;
+}
+.tcrm-campaign-preview__stage {
+  box-sizing: border-box;
+  left: 0;
+  padding: var(--taliya-space-3-half) 0;
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+}
+.tcrm-campaign-preview__stage .tcrm-campaign-preview__mail {
+  box-sizing: border-box;
+  margin: 0 var(--taliya-space-3-half);
+}
+.tcrm-campaign-preview__frame[data-device="mobile"]
+  .tcrm-campaign-preview__stage {
+  padding: var(--taliya-space-4) 0;
+}
+.tcrm-campaign-preview__frame[data-device="mobile"]
+  .tcrm-campaign-preview__mail {
+  box-sizing: border-box;
+  margin: 0 var(--taliya-space-3);
+  max-width: none;
+}
+.tcrm-workflows p {
+  color: var(--taliya-color-text-secondary);
+  font-size: var(--taliya-type-small-size);
+  line-height: var(--taliya-type-body-line-height);
+  margin: var(--taliya-space-1) 0 0;
+}
+.tcrm-workflows__cards {
+  display: grid;
+  gap: var(--taliya-space-4);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--taliya-layout-workflow-card-min-width)), 1fr)
+  );
+}
+.tcrm-workflow-card.tl-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--taliya-space-4);
+}
+.tcrm-workflow-card > header,
+.tcrm-workflow-card > footer,
+.tcrm-workflows__side header {
+  align-items: start;
+  display: flex;
+  gap: var(--taliya-space-3);
+  justify-content: space-between;
+}
+.tcrm-workflow-card > header > span {
+  flex: 1;
+  min-width: 0;
+}
+.tcrm-workflow-card > footer {
+  align-items: center;
+  border-top: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  margin-top: auto;
+  padding-top: var(--taliya-space-3);
+}
+.tcrm-workflow-card__mini {
+  align-items: center;
+  background: var(--taliya-surface-control);
+  border-radius: var(--taliya-radius-control);
+  display: flex;
+  overflow: hidden;
+  padding: var(--taliya-space-3);
+}
+.tcrm-workflow-card__mini > span:not(.tl-connector-line) {
+  align-items: center;
+  background: var(--taliya-surface-segmented);
+  border-radius: var(--taliya-radius-chip);
+  display: flex;
+  flex: none;
+  height: var(--taliya-control-avatar-sm);
+  justify-content: center;
+  width: var(--taliya-control-avatar-sm);
+}
+.tcrm-workflow-card__mini .tl-connector-line {
+  color: var(--taliya-border-color-strong);
+  flex: 1;
+  min-width: 0;
+}
+.tcrm-workflow-card__mini .tl-connector-line::before {
+  left: 0;
+  right: 0;
+}
+.tcrm-workflow-facts {
+  display: grid;
+  gap: var(--taliya-space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.tcrm-workflow-facts > div {
+  display: grid;
+  gap: var(--taliya-space-1);
+  min-width: 0;
+}
+.tcrm-workflow-facts dt {
+  color: var(--taliya-color-text-muted);
+  font-size: var(--taliya-type-caption-size);
+}
+.tcrm-workflow-facts dd {
+  font-size: var(--taliya-type-section-title-size);
+  font-weight: var(--taliya-type-body-strong-weight);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tcrm-workflows__builder {
+  align-items: start;
+  display: grid;
+  gap: var(--taliya-space-4);
+  grid-template-columns: var(--taliya-layout-workflow-columns);
+}
+.tcrm-workflow-canvas.tl-card {
+  background: var(--taliya-surface-glass);
+  overflow: hidden;
+  padding: 0;
+}
+.tcrm-workflow-canvas > header {
+  align-items: start;
+  background: var(--taliya-surface-glass-strong);
+  border-bottom: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  display: flex;
+  gap: var(--taliya-space-3);
+  justify-content: space-between;
+  padding: var(--taliya-space-5);
+}
+.tcrm-workflow-canvas__nodes {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  max-width: 100%;
+  padding: var(--taliya-space-8) var(--taliya-space-4-half);
+  width: var(--taliya-layout-workflow-lane-width);
+}
+[data-taliya-theme="corbel"] .tcrm-workflows .tcrm-workflow-canvas.tl-card {
+  background-image: radial-gradient(
+    circle at var(--taliya-border-width-default)
+      var(--taliya-border-width-default),
+    var(--taliya-border-color-default) var(--taliya-border-width-default),
+    transparent var(--taliya-control-workflow-dot-end)
+  );
+  background-size: var(--taliya-space-6) var(--taliya-space-6);
+}
+.tcrm-workflow-canvas__nodes {
+  box-sizing: border-box;
+  padding: var(--taliya-layout-workflow-lane-padding);
+}
+.tcrm-workflow-canvas > header h2 {
+  font-size: var(--taliya-type-inbox-identity-size);
+}
+.tcrm-workflow-canvas__link {
+  display: grid;
+  height: var(--taliya-space-16);
+  place-items: center;
+  position: relative;
+}
+.tcrm-workflow-canvas__connector.tl-connector-line {
+  color: var(--taliya-border-color-strong);
+  height: 100%;
+  position: absolute;
+  width: 0;
+}
+.tcrm-workflow-canvas__connector::before {
+  border-left: var(--taliya-border-width-strong) solid currentColor;
+  border-top: 0;
+  height: 100%;
+  inset: 0;
+  width: 0;
+}
+.tcrm-workflow-canvas__link > .tl-icon-button {
+  position: relative;
+  z-index: 1;
+}
+.tcrm-workflow-canvas__end {
+  align-self: center;
+  background: var(--taliya-surface-glass-strong);
+  border: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  border-radius: var(--taliya-radius-full);
+  color: var(--taliya-color-text-muted);
+  font-size: var(--taliya-type-caption-size);
+  padding: var(--taliya-space-half) var(--taliya-space-3);
+}
+.tcrm-workflows__side {
+  display: grid;
+  gap: var(--taliya-space-4);
+  min-width: 0;
+}
+.tcrm-workflows__side > .tl-card {
+  display: grid;
+  gap: var(--taliya-space-4);
+  min-width: 0;
+}
+.tcrm-workflows__side .tcrm-workflow-facts {
+  border-block: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--taliya-space-4-half);
+}
+.tcrm-workflows__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--taliya-space-2);
+  justify-content: space-between;
+}
+.tcrm-workflows__runs {
+  display: grid;
+}
+.tcrm-workflows__runs .tl-button {
+  height: auto;
+  min-width: 0;
+  padding: var(--taliya-space-3) 0;
+}
+.tcrm-workflows__runs .tl-button + .tl-button {
+  border-top: var(--taliya-border-width-default) solid
+    var(--taliya-border-color-default);
+  border-radius: 0;
+}
+.tcrm-workflows__runs .tl-button > span {
+  align-items: center;
+  display: flex;
+  gap: var(--taliya-space-3);
+  min-width: 0;
+  text-align: left;
+  width: 100%;
+}
+.tcrm-workflows__runs .tl-button > span > span:not(.tl-avatar):not(.tl-chip) {
+  display: grid;
+  flex: 1;
+  gap: var(--taliya-space-1);
+  min-width: 0;
+}
+.tcrm-workflows__runs strong {
+  font-size: var(--taliya-type-body-size);
+  font-weight: var(--taliya-type-body-strong-weight);
+  white-space: normal;
+}
+@media (max-width: 1100px) {
+  .tcrm-workspace-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tcrm-workflows__builder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcrm-workflows__side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .tcrm-workspace-toolbar .tl-search-input {
+    width: 100%;
+  }
+  .tcrm-workflows__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcrm-workspace-toolbar > .tl-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

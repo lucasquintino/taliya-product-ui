@@ -5,7 +5,8 @@ export type { ButtonProps, IconButtonProps } from "./primitives/button.js";
 export { PrimitiveInput } from "./primitives/forms.js";
 export { Tabs, Timeline } from "./components/navigation-data.js";
 export type { TabItem, TimelineItem } from "./components/navigation-data.js";
-export { Toast } from "./primitives/feedback.js";
+export { Toast, ToastStack, SelectionBar } from "./primitives/feedback.js";
+export type { SelectionBarProps } from "./primitives/feedback.js";
 export { AuditTable, ChecklistItem, ComposerInput, ConfidenceMeter, ConflictCard, DiffTable, DocumentPreview, ExecutionRow, ImportProgressCard, MessageBubble, MetricTile, PermissionTable, RelationshipCard, SearchInput, StatusSummaryCard } from "./components/workflow-data.js";
 export type { AuditTableProps, AuditTableRow, AuditTableStatus, ChecklistItemProps, ChecklistItemState, ComposerInputProps, ConfidenceMeterLevel, ConfidenceMeterProps, ConflictCardProps, ConflictCardState, DiffRowStatus, DiffTableProps, DiffTableRow, DocumentPreviewHistoryItem, DocumentPreviewPage, DocumentPreviewProps, DocumentPreviewState, ExecutionRowProps, ExecutionRowStatus, ImportProgressCardProps, ImportProgressCardState, ImportProgressMetric, MessageBubbleProps, MessageBubbleVariant, MetricTileProps, MetricTileTone, PermissionTableProps, PermissionTableRow, PermissionTableState, RelationshipCardProps, RelationshipCardVariant, SearchInputProps, StatusSummaryCardProps, StatusSummaryState } from "./components/workflow-data.js";
 export { Avatar, AvatarStack, PersonLabel } from "./components/identity.js";
@@ -13,6 +14,8 @@ export type { AvatarProps, AvatarStackPerson, PersonLabelProps } from "./compone
 export { DataTable, TablePagination } from "./components/data-table.js";
 export type { DataTableColumn, DataTableProps, DataTableSortDirection, DataTableSortState, TablePaginationProps } from "./components/data-table.js";
 export { CalendarCell, CalendarEventBlock, CalendarGrid, ChartPanelPrimitive, FlowNode } from "./components/calendar-flow-chart.js";
+export { Sparkline, ProgressRing, ScoreGauge, DistributionChart, ActivityHeatmap } from "./components/compact-visualizations.js";
+export type { SparklineProps, ProgressRingProps, ScoreGaugeProps, DistributionDatum, DistributionChartProps, ActivityHeatmapProps, ActivityHeatmapCell } from "./components/compact-visualizations.js";
 export type { CalendarCellEvent, CalendarCellProps, CalendarEventBlockProps, CalendarEventBlockStatus, CalendarGridProps, ChartPanelDatum, ChartPanelPrimitiveProps, FlowNodeProps, FlowNodeVariant } from "./components/calendar-flow-chart.js";
 export { Stepper } from "./primitives/stepper.js";
 export type { StepperProps, StepperStep, StepperStepState } from "./primitives/stepper.js";
@@ -33,6 +36,12 @@ export type { ConnectorLineProps, ListIconProps } from "./components/connectors.
 export { Icon } from "./foundation.js";
 export { cn, iconButtonIconSizeTokenBySize, iconRegistry, iconSizeTokenByName } from "./foundation.js";
 export type { ButtonVariant, ComponentTone, IconButtonVariant, IconName, IconProps, Size } from "./foundation.js";
+export { useProductEntrance, useSelectionIndicator } from "./hooks/motion.js";
+export { usePointerSort } from "./hooks/pointer-sort.js";
+export type { PointerSortMove } from "./hooks/pointer-sort.js";
+export { ProductThemeProvider } from "./theme.js";
+export type { ProductAppearance } from "./theme.js";
+
 export type StatusDotStatus =
   | "online"
   | "paused"

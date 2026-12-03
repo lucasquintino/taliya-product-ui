@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Tabs } from "@taliya/ui";
+import { KeyValueRow, List, ProductThemeProvider, Stack, Tabs } from "@taliya/ui";
 
 import { PrimitiveMatrix, PrimitivePage, PrimitiveState } from "./PrimitiveStoryUtils";
 
@@ -39,4 +39,13 @@ export const AllStates: Story = {
       </PrimitiveMatrix>
     </PrimitivePage>
   )
+};
+
+
+/** Drawer-sized content; frame padding is the existing token, not component anatomy. */
+export const CorbelNarrow: Story = {
+  parameters: {layout:"fullscreen"},
+  render:()=> <ProductThemeProvider theme="corbel" palette="mono" colorMode="light"><div data-taliya-theme="corbel" data-palette="mono" data-color-mode="light" style={{padding:"var(--taliya-space-6)"}}>
+    <Tabs compact aria-label="Abas de investigação" items={["Resumo","Conversa","Diagnóstico","Qualidade","Auditoria"].map((label,index)=>({value:String(index),label,content:<Stack><p>Lead em acompanhamento; confira conversa, origem e próxima ação antes de continuar.</p><List><KeyValueRow label="Intenção" value="Humano"/><KeyValueRow label="Prazo" value="Sem prazo"/></List></Stack>}))}/>
+  </div></ProductThemeProvider>
 };

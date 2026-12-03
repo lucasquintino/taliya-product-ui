@@ -1192,7 +1192,7 @@ describe("@taliya/ui primitives", () => {
   it("covers stable keys across repeated workflow and state collections", () => {
     render(
       <div>
-        <ChartPanelPrimitive title="Mapa de calor" variant="heatmap" />
+        <ChartPanelPrimitive title="Mapa de calor" variant="heatmap" data={[{id:"a",label:"A",value:0},{id:"b",label:"B",value:1}]} />
         <LoadingState title="Carregando dados" variant="skeleton" />
         <StatusSummaryCard
           details={[{ label: "Registros", value: "245" }, { label: "Erros", value: "2" }]}

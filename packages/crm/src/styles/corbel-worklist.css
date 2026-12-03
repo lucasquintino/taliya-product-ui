@@ -37,6 +37,8 @@
 [data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table :is(th, td):first-child { padding-left: var(--taliya-space-5); }
 [data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table :is(th, td):last-child { padding-right: var(--taliya-space-5); }
 [data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table .tl-table__action-cell { padding-inline: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table__select-column { width: var(--taliya-space-14); }
+[data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table .tl-table__select-cell { padding-right: var(--taliya-space-2); width: var(--taliya-space-14); }
 
 [data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table__row--selected,
 [data-taliya-theme="corbel"] .tcrm-worklist-table__data .tl-table__row--selected:hover {
@@ -87,3 +89,57 @@
   .tcrm-worklist-table__card-actions :is(.tl-button, .tl-icon-button) { min-height: var(--taliya-density-control-comfortable-height); }
   .tcrm-worklist-table__card-actions:empty { display: none; }
 }
+
+/* Shared record/detail/board anatomy; consumer services retain ownership of data/actions. */
+[data-taliya-theme="corbel"] .tcrm-record-drawer__actions { display: flex; flex-wrap: wrap; gap: var(--taliya-space-2); justify-content: flex-end; }
+[data-taliya-theme="corbel"] .tcrm-record-drawer__actions .tl-button { width: auto; }
+[data-taliya-theme="corbel"] .tcrm-record-drawer .tl-drawer-footer--stack { display: block; }
+[data-taliya-theme="corbel"] .tcrm-record-drawer__fact { border-color: var(--taliya-border-color-subtle); color: var(--taliya-color-text-secondary); }
+[data-taliya-theme="corbel"] .tcrm-record-drawer__fact strong { color: var(--taliya-color-text-primary); }
+[data-taliya-theme="corbel"] .tcrm-kanban-board { background: transparent; height: auto; min-height: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-board .tcrm-kanban-board__lanes { background: transparent; border: 0; box-shadow: none; gap: var(--taliya-space-4); grid-auto-columns: minmax(var(--taliya-layout-corbel-kanban-column-min-width), 1fr); min-height: 0; padding: 0 0 var(--taliya-space-4); }
+[data-taliya-theme="corbel"] .tcrm-kanban-board .tcrm-kanban-column { background: var(--taliya-surface-segmented); border-color: transparent; border-radius: var(--taliya-radius-card); box-shadow: none; color: var(--taliya-color-text-primary); height: auto; min-height: 0; padding: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__stack { gap: var(--taliya-space-2); overflow: visible; padding: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header { padding: 0 var(--taliya-space-2) var(--taliya-space-3); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header h3 { color: var(--taliya-color-text-primary); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card { background: var(--taliya-surface-glass-strong); border-color: var(--taliya-surface-glass-rim); border-radius: var(--taliya-radius-control); color: var(--taliya-color-text-primary); min-height: 0; padding: var(--taliya-space-3-half); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__header strong { color: var(--taliya-color-text-primary); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__stack { min-height: var(--taliya-space-10); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column:has([data-sort-over]) { box-shadow: inset 0 0 0 var(--taliya-border-width-default) var(--taliya-border-color-active); }
+[data-taliya-theme="corbel"] [data-sort-over] .tcrm-kanban-column__empty { display: none; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace { border: var(--taliya-border-width-default) solid var(--taliya-border-color-default); border-radius: var(--taliya-radius-control); font-size: var(--taliya-type-metric-label-size); padding: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tcrm-kanban-card__select-button { color: inherit; display: grid; font: inherit; gap: var(--taliya-space-2-half); padding: var(--taliya-space-3-half); text-align: left; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tcrm-kanban-card__header { min-height: var(--taliya-space-6); padding-right: var(--taliya-space-6); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tcrm-kanban-card__tags { margin: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tl-chip { font-size: var(--taliya-type-caption-size); padding: var(--taliya-space-half) var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__title { font-size: var(--taliya-type-metric-label-size); font-weight: var(--taliya-type-body-strong-weight); line-height: var(--taliya-type-body-line-height); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__checklist { align-items: center; display: flex; gap: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__checklist > span { align-items: center; color: var(--taliya-color-text-secondary); display: inline-flex; font-size: var(--taliya-type-caption-size); gap: var(--taliya-space-1); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__checklist .tl-progress { flex: 1; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__checklist .tl-progress__meta { display: none; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__workspace-footer { align-items: center; color: var(--taliya-color-text-secondary); display: flex; font-size: var(--taliya-type-caption-size); gap: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__workspace-footer > span:not(.tl-avatar) { align-items: center; display: inline-flex; gap: var(--taliya-space-1); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card__comments { margin-left: auto; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tl-progress__track { height: var(--taliya-space-1); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tcrm-kanban-card__menu { right: var(--taliya-space-2); top: var(--taliya-space-2); z-index: 2; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace { cursor: grab; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tcrm-kanban-card__select-button { cursor: inherit; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card.tl-card.tcrm-kanban-card--workspace { border-radius: var(--taliya-radius-control); padding: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tl-progress__bar { min-width: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tl-progress--default .tl-progress__bar { background: var(--taliya-surface-ink-button); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace .tl-icon-button svg { height: var(--taliya-control-icon-size-sm); width: var(--taliya-control-icon-size-sm); }
+[data-taliya-theme="corbel"] .tcrm-kanban-card--workspace { cursor: default; }
+[data-taliya-theme="corbel"] .tcrm-kanban-board[data-sort-enabled] .tcrm-kanban-card--workspace { cursor: grab; }
+[data-taliya-theme="corbel"] .tcrm-kanban-board[data-sorting] .tcrm-kanban-card--workspace { cursor: grabbing; }
+[data-taliya-theme="corbel"] .tcrm-kanban-card[data-sort-disabled="true"] { cursor: not-allowed; }
+[data-taliya-theme="corbel"] .tcrm-kanban-board .tcrm-kanban-board__lanes { align-items: start; }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header { box-sizing: border-box; height: var(--taliya-space-10); padding: 0 0 var(--taliya-space-1) var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header-main { align-items: center; display: flex; gap: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header h3 { align-items: center; display: inline-flex; font-size: var(--taliya-type-metric-label-size); font-weight: var(--taliya-type-body-strong-weight); gap: var(--taliya-space-2); margin: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__header h3::before { background: var(--taliya-color-text-muted); border-radius: var(--taliya-radius-full); content: ""; height: var(--taliya-space-2); width: var(--taliya-space-2); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column--waiting h3::before { background: var(--taliya-status-warning-fg); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column--blocked h3::before { background: var(--taliya-status-danger-fg); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column--resolved h3::before { background: var(--taliya-status-success-fg); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__count.tl-badge { background: transparent; border: 0; color: var(--taliya-color-text-secondary); font-size: var(--taliya-type-small-size); height: auto; min-height: 0; min-width: 0; padding: 0; }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__stack { min-height: var(--taliya-layout-corbel-kanban-empty-height); }
+[data-taliya-theme="corbel"] .tcrm-kanban-column__empty { background: transparent; border: 0; min-height: var(--taliya-layout-corbel-kanban-empty-height); padding: 0 var(--taliya-space-3); }

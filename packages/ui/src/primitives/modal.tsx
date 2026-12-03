@@ -1,7 +1,9 @@
+import { PortalTheme } from "../theme.js";
 import React, { useId, useRef } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { cn, Icon, type IconName } from "../foundation.js";
 import { IconButton } from "./button.js";
+import { useOverlayMotion } from "../hooks/overlay-motion.js";
 
 export interface ModalProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "onChange"> {
   open?: boolean;
@@ -45,6 +47,7 @@ export function Modal({
 }: ModalProps) {
   const descriptionId = useId();
   const previousFocus = useRef<HTMLElement | null>(null);
+  const motion = useOverlayMotion("modal");
   const accessibleDescription = description ?? (typeof title === "string" ? `Conteúdo de ${title}.` : "Conteúdo do diálogo.");
 
   if (inline) {
@@ -86,9 +89,10 @@ export function Modal({
   return (
     <RadixDialog.Root defaultOpen={defaultOpen} onOpenChange={onOpenChange} open={open}>
       {trigger ? <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger> : null}
-      <RadixDialog.Portal>
+      <RadixDialog.Portal><PortalTheme>
         <RadixDialog.Overlay className="tl-overlay tl-modal-backdrop" />
         <RadixDialog.Content
+          ref={motion}
           className={cn("tl-modal", `tl-modal--${variant}`, `tl-modal--${size}`, alert && "tl-modal--alert", className)}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
@@ -131,7 +135,7 @@ export function Modal({
           <div className={cn("tl-modal__body", bodyClassName)}>{children}</div>
           {footer ? <footer className="tl-modal__footer">{footer}</footer> : null}
         </RadixDialog.Content>
-      </RadixDialog.Portal>
+      </PortalTheme></RadixDialog.Portal>
     </RadixDialog.Root>
   );
 }

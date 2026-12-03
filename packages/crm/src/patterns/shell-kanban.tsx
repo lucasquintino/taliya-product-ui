@@ -1,7 +1,7 @@
 /** Kanban board and card composition patterns. */
-import React from "react";
-import { Badge, Card, Chip, Icon, IconButton, PrimitiveButton, cn } from "@taliya/ui";
-import type { ComponentTone, IconName } from "@taliya/ui";
+import React, { useRef } from "react";
+import { Avatar, Badge, Card, Chip, DropdownMenu, Icon, IconButton, PrimitiveButton, ProgressBar, cn, usePointerSort } from "@taliya/ui";
+import type { ComponentTone, IconName, PointerSortMove } from "@taliya/ui";
 import type { CrmSurfaceProps } from "./shell-foundation.js";
 import { stateKey, toneForState } from "./shell-utilities.js";
 
@@ -33,6 +33,8 @@ const kanbanTagByLabel: Record<string, { tone: ComponentTone; icon?: IconName }>
   Tarefa: { tone: "info" }
 };
 
+const KanbanRoot = React.createContext<React.RefObject<HTMLDivElement | null> | null>(null);
+
 function kanbanTagMeta(tag: React.ReactNode | KanbanCardTag): KanbanCardTag {
   if (tag && typeof tag === "object" && "label" in tag) {
     return tag;
@@ -42,6 +44,8 @@ function kanbanTagMeta(tag: React.ReactNode | KanbanCardTag): KanbanCardTag {
 }
 
 export interface KanbanBoardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Receives an intent only; supplied children remain the confirmed population/order. */
+  onCardMove?: (move: PointerSortMove) => void;
   density?: "standard" | "comfortable" | "compact";
   laneWidth?: "default" | "commercial" | "finance";
   laneSurface?: "shared" | "separate";
@@ -49,11 +53,14 @@ export interface KanbanBoardProps extends React.HTMLAttributes<HTMLDivElement> {
   railDensity?: "standard" | "compact";
 }
 
-export function KanbanBoard({ className, children, density = "standard", laneSurface = "shared", laneWidth = "default", rail, railDensity = "standard", ...props }: KanbanBoardProps) {
+export function KanbanBoard({ className, children, onCardMove, density = "standard", laneSurface = "shared", laneWidth = "default", rail, railDensity = "standard", ...props }: KanbanBoardProps) {
+  const root = useRef<HTMLDivElement>(null);
+  usePointerSort(root, onCardMove);
   const hasRail = Boolean(rail);
 
-  return (
+  return (<KanbanRoot.Provider value={root}>
     <div
+      ref={root}
       className={cn(
         "tcrm-kanban-board",
         !hasRail && "tcrm-kanban-board--without-rail",
@@ -66,6 +73,7 @@ export function KanbanBoard({ className, children, density = "standard", laneSur
         className
       )}
       data-component="KanbanBoard"
+      data-sort-enabled={Boolean(onCardMove) || undefined}
       data-density={density}
       data-lane-surface={laneSurface}
       data-lane-width={laneWidth}
@@ -75,12 +83,13 @@ export function KanbanBoard({ className, children, density = "standard", laneSur
       {...props}
     >
       {hasRail ? <aside className="tcrm-kanban-board__rail">{rail}</aside> : null}
-      <div className="tcrm-kanban-board__lanes">{children}</div>
+      <div className="tcrm-kanban-board__lanes" data-sort-scroll>{children}</div>
     </div>
-  );
+  </KanbanRoot.Provider>);
 }
 
 export interface KanbanColumnProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  columnId?: string;
   title: React.ReactNode;
   count?: number;
   meta?: React.ReactNode;
@@ -93,6 +102,7 @@ export interface KanbanColumnProps extends Omit<React.HTMLAttributes<HTMLElement
 }
 
 export function KanbanColumn({
+  columnId,
   title,
   count,
   meta,
@@ -130,7 +140,7 @@ export function KanbanColumn({
         </div>
         {meta ? <div className="tcrm-kanban-column__meta">{meta}</div> : null}
       </header>
-      <div className="tcrm-kanban-column__stack">
+      <div className="tcrm-kanban-column__stack" data-sort-list={columnId} data-sort-disabled={blocked || loading || undefined}>
         {hasChildren ? children : <div className="tcrm-kanban-column__empty">{emptyLabel ?? "Sem pendencias"}</div>}
       </div>
       {footer ? <footer className="tcrm-kanban-column__footer">{footer}</footer> : null}
@@ -139,6 +149,11 @@ export function KanbanColumn({
 }
 
 export function KanbanCard({
+  cardId,
+  moveTargets = [],
+  onMove,
+  checklist,
+  comments,
   title,
   meta,
   state,
@@ -158,21 +173,37 @@ export function KanbanCard({
   children,
   ...props
 }: CrmSurfaceProps & {
+  cardId?: string;
+  moveTargets?: Array<{ id: string; label: string; disabled?: boolean }>;
+  onMove?: (columnId: string) => void;
+  checklist?: { completed: number; total: number };
+  comments?: number;
   disabled?: boolean;
   owner?: React.ReactNode;
   impact?: React.ReactNode;
   nextAction?: React.ReactNode;
   tags?: Array<React.ReactNode | KanbanCardTag>;
   stateLabel?: React.ReactNode;
-  layout?: "default" | "finance" | "compact";
+  layout?: "default" | "finance" | "compact" | "workspace";
   footer?: React.ReactNode;
   menuIcon?: IconName;
   onSelect?: () => void;
   onMenu?: () => void;
 }) {
-  const menuAction = onMenu ? (
+  const board = React.useContext(KanbanRoot);
+  const requestMove = (columnId: string) => {
+    if (disabled) return;
+    onMove?.(columnId);
+    requestAnimationFrame(() => {
+      if (!cardId) return;
+      const card = [...(board?.current?.querySelectorAll<HTMLElement>("[data-sort-item]") ?? [])].find(item => item.dataset.sortItem === cardId);
+      (card?.matches("button") ? card : card?.querySelector<HTMLElement>("button:not(:disabled)"))?.focus({ preventScroll: true });
+    });
+  };
+  const menuAction = onMove && moveTargets.length ? <DropdownMenu label={`Mover ${String(title ?? "card")}`} actions={moveTargets.map(target => ({ label: `Mover para ${target.label}`, disabled: disabled || target.disabled, onSelect: () => requestMove(target.id) }))} /> : onMenu ? (
     <IconButton
       icon={menuIcon}
+      disabled={disabled}
       label={`Abrir opcoes de ${String(title ?? "card")}`}
       onClick={(event) => {
         event.stopPropagation();
@@ -192,7 +223,14 @@ export function KanbanCard({
     className
   );
   const content =
-    layout === "finance" ? (
+    layout === "workspace" ? (
+      <>
+        <header className="tcrm-kanban-card__header"><div className="tcrm-kanban-card__tags">{tags.map((tag, index) => { const item = kanbanTagMeta(tag); return <Chip key={index} showDot tone={item.tone ?? "neutral"}>{item.label}</Chip>; })}</div>{!onSelect ? menuAction : null}</header>
+        <strong className="tcrm-kanban-card__title">{title}</strong>
+        {checklist ? <div className="tcrm-kanban-card__checklist"><span><Icon name="check" size="sm" />{checklist.completed}/{checklist.total}</span><ProgressBar label="Avanço do checklist" value={checklist.total > 0 ? checklist.completed / checklist.total * 100 : 0} tone={checklist.total > 0 && checklist.completed === checklist.total ? "success" : "default"} /></div> : null}
+        <footer className="tcrm-kanban-card__workspace-footer">{typeof owner === "string" ? <Avatar name={owner} size="xs" /> : owner}{meta ? <span><Icon name="clock" size="sm" />{meta}</span> : null}{typeof comments === "number" ? <span className="tcrm-kanban-card__comments"><Icon name="message" size="sm" />{comments}</span> : null}</footer>
+      </>
+    ) : layout === "finance" ? (
       <>
         <header className="tcrm-kanban-card__header">
           <strong>{title ?? "Caso operacional"}</strong>
@@ -246,10 +284,13 @@ export function KanbanCard({
     );
 
   if (onSelect) {
-    if (onMenu) {
+    if (menuAction) {
       return (
         <div
           {...props}
+          data-sort-item={cardId}
+          data-sort-disabled={disabled || undefined}
+          aria-disabled={disabled || undefined}
           className={cn("tl-card", rootClass, "tcrm-kanban-card--with-menu")}
         >
           <PrimitiveButton
@@ -261,7 +302,7 @@ export function KanbanCard({
           >
             {content}
           </PrimitiveButton>
-          <span className="tcrm-kanban-card__menu">{menuAction}</span>
+          <span className="tcrm-kanban-card__menu" data-sort-ignore>{menuAction}</span>
         </div>
       );
     }
@@ -269,6 +310,8 @@ export function KanbanCard({
     return (
       <PrimitiveButton
         {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+        data-sort-item={cardId}
+        data-sort-disabled={disabled || undefined}
         aria-pressed={selected}
         className={cn("tl-card", rootClass)}
         disabled={disabled}
@@ -281,7 +324,7 @@ export function KanbanCard({
   }
 
   return (
-    <Card className={rootClass} disabled={disabled} selected={selected} {...props}>
+    <Card className={rootClass} disabled={disabled} selected={selected} {...props} data-sort-item={cardId} data-sort-disabled={disabled || undefined}>
       {content}
     </Card>
   );

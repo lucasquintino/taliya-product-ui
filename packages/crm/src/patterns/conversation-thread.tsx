@@ -1,6 +1,6 @@
 /** Conversation thread pattern. */
 import React from "react";
-import { Avatar, Button, Icon, IconButton, LoadingState, MessageBubble, cn } from "@taliya/ui";
+import { Avatar, Button, ComposerInput, EmptyState, Icon, IconButton, InlineAlert, LoadingState, MessageBubble, cn } from "@taliya/ui";
 import type { IconName } from "@taliya/ui";
 import { HandoffBanner, Composer } from "./composer-and-handoff.js";
 
@@ -13,6 +13,11 @@ export interface ConversationThreadMessage {
   compact?: boolean;
   variant?: "inbound" | "outbound" | "internal" | "failed" | "suggestion" | "agent" | "human";
   status?: "sent" | "delivered" | "read" | "pending" | "failed" | "locked";
+  /** Optional accessible identity and caller-owned controls for this message. */
+  accessibleLabel?: string;
+  details?: React.ReactNode;
+  /** Metadata only. Opening requires a consumer callback, never an embedded private URL. */
+  attachments?: Array<{ id: string; name: string; detail?: string; disabled?: boolean }>;
 }
 
 export interface ConversationThreadSystemEvent {
@@ -81,7 +86,24 @@ const compactConversationThreadMessages: ConversationThreadMessage[] = [
 ];
 
 export interface ConversationThreadProps extends Omit<React.HTMLAttributes<HTMLElement>, "onSelect"> {
-  layout?: "default" | "compact";
+  layout?: "default" | "compact" | "inbox";
+  draftValue?: string;
+  onDraftChange?: (value: string) => void;
+  sending?: boolean;
+  /** Supplied channel activity only; no simulated response or timer. */
+  typing?: boolean;
+  typingLabel?: string;
+  /** Omit the editor and send instructions for read-only investigation. */
+  showComposer?: boolean;
+  composerError?: React.ReactNode;
+  quickReplies?: Array<{ id: string; label: string }>;
+  onQuickReply?: (id: string) => void;
+  onBack?: () => void;
+  onContext?: () => void;
+  onLoadEarlier?: () => void;
+  onAttachmentOpen?: (messageId: string, attachmentId: string) => void;
+  internalNote?: boolean;
+  onInternalNoteChange?: (value: boolean) => void;
   avatarSrc?: string;
   contactName?: React.ReactNode;
   subject?: React.ReactNode;
@@ -89,6 +111,9 @@ export interface ConversationThreadProps extends Omit<React.HTMLAttributes<HTMLE
   statusLabel?: React.ReactNode;
   dateLabel?: React.ReactNode;
   messages?: ConversationThreadMessage[];
+  /** Surround a prepared inbox history without replacing its message anatomy. */
+  messagesLeading?: React.ReactNode;
+  messagesTrailing?: React.ReactNode;
   events?: ConversationThreadSystemEvent[];
   actions?: ConversationThreadAction[];
   handoffLabel?: React.ReactNode;
@@ -96,7 +121,7 @@ export interface ConversationThreadProps extends Omit<React.HTMLAttributes<HTMLE
   suggestionDescription?: React.ReactNode;
   suggestionActionLabel?: React.ReactNode;
   composerPlaceholder?: string;
-  state?: "source" | "loading" | "blocked";
+  state?: "source" | "loading" | "blocked" | "empty" | "unavailable";
   onAction?: (actionId: string) => void;
   onChannelClick?: () => void;
   onStatusClick?: () => void;
@@ -109,21 +134,38 @@ export interface ConversationThreadProps extends Omit<React.HTMLAttributes<HTMLE
 }
 
 export function ConversationThread({
+  draftValue,
+  onDraftChange,
+  sending = false,
+  typing = false,
+  typingLabel = "Contato digitando",
+  showComposer = true,
+  composerError,
+  quickReplies = [],
+  onQuickReply,
+  onBack,
+  onContext,
+  onLoadEarlier,
+  onAttachmentOpen,
+  internalNote = false,
+  onInternalNoteChange,
   layout = "default",
   avatarSrc,
   contactName,
   subject,
-  channelLabel = "WhatsApp",
+  channelLabel = layout === "inbox" ? "Canal" : "WhatsApp",
   statusLabel = "Em atendimento",
   dateLabel = "Hoje",
   messages,
+  messagesLeading,
+  messagesTrailing,
   events,
   actions,
   handoffLabel = "Agente pausado · aguardando revisão humana",
   suggestionTitle = "Copiloto sugeriu uma resposta",
   suggestionDescription = "Sugestao abaixo. Voce pode editar e enviar quando quiser.",
   suggestionActionLabel = "Usar sugestao",
-  composerPlaceholder = "Responder pelo WhatsApp...",
+  composerPlaceholder = layout === "inbox" ? "Escrever uma mensagem..." : "Responder pelo WhatsApp...",
   state = "source",
   onAction,
   onChannelClick,
@@ -141,6 +183,37 @@ export function ConversationThread({
   const isBlocked = state === "blocked";
   const isLoading = state === "loading";
   const isCompact = layout === "compact";
+  if (layout === "inbox") {
+    const hidden = isBlocked || isLoading || state === "empty" || state === "unavailable";
+    const readOnly = hidden || sending || !onSend || !onDraftChange;
+    return <section className={cn("tcrm-inbox-thread",className)} aria-label="Conversa selecionada" aria-busy={isLoading || sending || undefined} data-state={state} {...props}>
+      {!hidden ? <header className="tcrm-inbox-thread__head">
+        {onBack ? <IconButton className="tcrm-inbox-thread__back" label="Voltar às conversas" icon="chevronLeft" variant="ghost" onClick={onBack} /> : null}
+        <Avatar name={typeof contactName === "string" ? contactName : "Contato"} src={avatarSrc} size="sm" />
+        <span className="tcrm-inbox-thread__who"><strong>{contactName}</strong><small>{channelLabel} {subject ? <>· {subject}</> : null}</small></span>
+        <span className="tcrm-inbox-thread__actions">{(actions ?? []).map(action=><Button key={action.id} size="sm" variant="secondary" leadingIcon={action.icon} data-collapse-label={Boolean(action.icon)} aria-label={typeof action.label === "string" ? action.label : action.id} title={typeof action.label === "string" ? action.label : undefined} disabled={!onAction || sending} onClick={()=>onAction?.(action.id)}>{action.label}</Button>)}{onContext ? <IconButton label="Ver contexto da conversa" icon="info" variant="ghost" onClick={onContext} /> : null}</span>
+      </header> : onBack ? <Button className="tcrm-inbox-thread__return" variant="ghost" leadingIcon="chevronLeft" onClick={onBack}>Voltar às conversas</Button> : null}
+      <div className="tcrm-inbox-thread__stream" data-motion-ready={!hidden}>
+        {hidden ? isLoading ? <LoadingState title="Carregando conversa" variant="skeleton" /> : <EmptyState title={isBlocked ? "Acesso à conversa bloqueado" : state === "unavailable" ? "Conversa indisponível" : "Selecione uma conversa"} /> : <>
+          {onLoadEarlier ? <Button variant="ghost" size="sm" onClick={onLoadEarlier}>Carregar mensagens anteriores</Button> : null}
+          {dateLabel ? <span className="tcrm-inbox-thread__date">{dateLabel}</span> : null}
+          {children ?? <>{messagesLeading}{(messages ?? []).map(message=><article aria-label={message.accessibleLabel} className="tcrm-inbox-thread__group" key={message.id} data-motion-message-id={message.id} data-motion-message-direction={["outbound", "human", "agent"].includes(message.variant ?? "") ? "outbound" : "inbound"}>
+            <ConversationThreadMessageRow avatarSrc={message.avatarSrc ?? avatarSrc} compactLayout inboxLayout message={message} />
+            {message.attachments?.length ? <div className="tcrm-inbox-thread__attachments">{message.attachments.map(file=><Button key={file.id} variant="secondary" size="sm" leadingIcon="paperclip" disabled={file.disabled || !onAttachmentOpen} onClick={()=>onAttachmentOpen?.(message.id,file.id)}>{file.name}{file.detail ? ` · ${file.detail}` : ""}</Button>)}</div> : null}
+            {message.details}
+          </article>)}{messagesTrailing}</>}
+          {(events ?? []).map(event=><div className="tcrm-inbox-thread__event" key={event.id}><time>{event.time}</time> <strong>{event.actor}</strong> {event.body}</div>)}
+          {typing ? <div className="tcrm-inbox-thread__typing" data-inbox-typing role="status"><Avatar name={typeof contactName === "string" ? contactName : "Contato"} src={avatarSrc} size="sm"/><span className="tcrm-inbox-thread__typing-bubble" aria-hidden="true"><i/><i/><i/></span><span className="tl-sr-only">{typingLabel}</span></div> : null}
+        </>}
+      </div>
+      {!hidden && showComposer ? <div className="tcrm-inbox-thread__compose">
+        {quickReplies.length ? <div className="tcrm-inbox-thread__quick" aria-label="Respostas rápidas">{quickReplies.map(reply=><Button key={reply.id} size="sm" variant="secondary" disabled={readOnly || !onQuickReply} onClick={()=>onQuickReply?.(reply.id)}>{reply.label}</Button>)}</div> : null}
+        {composerError ? <InlineAlert title="Mensagem preservada" tone="warning">{composerError}</InlineAlert> : null}
+        <ComposerInput aria-label={internalNote ? "Nota interna" : "Mensagem da conversa"} className="tcrm-inbox-thread__input" value={draftValue ?? ""} onValueChange={onDraftChange} onSend={value=>onSend?.(value)} disabled={readOnly} sending={sending} sendOnEnter sendIconOnly showFieldIcon={false} actionsOrder={onAttach ? ["attach"] : []} onAttach={onAttach} showInternalToggle={Boolean(onInternalNoteChange)} internal={internalNote} onInternalChange={onInternalNoteChange} placeholder={composerPlaceholder} />
+        <small className="tcrm-inbox-thread__hint">Enter para enviar · Shift + Enter para nova linha</small>
+      </div> : null}
+    </section>;
+  }
   const effectiveContactName = contactName ?? (isCompact ? "Ana Paula Santos" : "Ana Silva");
   const effectiveSubject = subject ?? (isCompact ? "Conversa selecionada" : "Assunto: Reposicao de aula");
   const effectiveMessages = messages ?? (isCompact ? compactConversationThreadMessages : defaultConversationThreadMessages);
@@ -232,7 +305,7 @@ export function ConversationThread({
           {suggestionActionLabel}
         </Button>
       </section>
-      <Composer
+      {showComposer ? <Composer
         disabled={isBlocked || isLoading}
         onAttach={onAttach}
         onDocument={onDocument}
@@ -240,19 +313,19 @@ export function ConversationThread({
         onSendOptions={onSendOptions}
         onTemplateOpen={onTemplateOpen}
         placeholder={composerPlaceholder}
-      />
+      /> : null}
     </section>
   );
 }
 
-function ConversationThreadMessageRow({ avatarSrc, compactLayout = false, message }: { avatarSrc?: string; compactLayout?: boolean; message: ConversationThreadMessage }) {
+function ConversationThreadMessageRow({ avatarSrc, compactLayout = false, inboxLayout = false, message }: { avatarSrc?: string; compactLayout?: boolean; inboxLayout?: boolean; message: ConversationThreadMessage }) {
   const messageVariant = message.variant === "agent" ? "suggestion" : message.variant === "human" ? "inbound" : message.variant ?? "inbound";
   const showAvatar = !compactLayout || messageVariant === "inbound";
   const visibleSender = compactLayout && (messageVariant === "inbound" || messageVariant === "outbound") ? undefined : message.sender;
   return (
     <div className={cn("tcrm-conversation-thread__message-row", `tcrm-conversation-thread__message-row--${messageVariant}`, message.compact && "tcrm-conversation-thread__message-row--compact")}>
-      {showAvatar ? <Avatar className="tcrm-conversation-thread__message-avatar" name={message.sender?.toString() ?? "Pessoa"} src={avatarSrc} /> : <span aria-hidden="true" />}
-      <MessageBubble className="tcrm-conversation-thread__bubble" sender={visibleSender} status={message.status} timestamp={message.time} variant={messageVariant}>
+      {showAvatar ? <Avatar size={inboxLayout ? "sm" : undefined} className={inboxLayout ? "tcrm-inbox-message__avatar" : "tcrm-conversation-thread__message-avatar"} name={message.sender?.toString() ?? "Pessoa"} src={avatarSrc} /> : <span aria-hidden="true" />}
+      <MessageBubble className={inboxLayout ? "tcrm-inbox-message" : "tcrm-conversation-thread__bubble"} sender={visibleSender} metaAuthor={inboxLayout && (messageVariant === "inbound" || messageVariant === "outbound") ? message.sender : undefined} status={message.status} timestamp={message.time} variant={messageVariant}>
         {message.body}
       </MessageBubble>
     </div>

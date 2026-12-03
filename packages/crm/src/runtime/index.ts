@@ -9,6 +9,8 @@ export * from "../domains/settings/index.js";
 export * from "../domains/billing/index.js";
 export * from "../domains/students/index.js";
 export * from "../patterns/index.js";
+export { AnalyticsDashboard } from "../patterns/analytics-dashboard.js";
+export type { AnalyticsDashboardProps, AnalyticsMetric } from "../patterns/analytics-dashboard.js";
 export * from "../patterns/shell.js";
 export * from "../patterns/worklist-table.js";
 export * from "./shell-core.js";

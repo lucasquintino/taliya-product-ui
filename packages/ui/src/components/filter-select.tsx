@@ -1,3 +1,4 @@
+import { PortalTheme } from "../theme.js";
 import React, { useId, useState } from "react";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { cn, Icon, type IconName } from "../foundation.js";
@@ -114,7 +115,7 @@ export function FilterSelect({
           <Icon name="chevronDown" size="var(--taliya-control-chip-icon-size)" />
         </button>
       </RadixPopover.Trigger>
-      <RadixPopover.Portal>
+      <RadixPopover.Portal><PortalTheme>
         <RadixPopover.Content
           align="start"
           className="tl-filter-select__popup"
@@ -159,7 +160,7 @@ export function FilterSelect({
             )}
           </div>
         </RadixPopover.Content>
-      </RadixPopover.Portal>
+      </PortalTheme></RadixPopover.Portal>
     </RadixPopover.Root>
   );
 }
@@ -273,7 +274,7 @@ export function FilterMultiSelect({
           <Icon name="chevronDown" size="var(--taliya-control-chip-icon-size)" />
         </button>
       </RadixPopover.Trigger>
-      <RadixPopover.Portal>
+      <RadixPopover.Portal><PortalTheme>
         <RadixPopover.Content
           align="start"
           className="tl-filter-select__popup"
@@ -314,7 +315,7 @@ export function FilterMultiSelect({
             )}
           </div>
         </RadixPopover.Content>
-      </RadixPopover.Portal>
+      </PortalTheme></RadixPopover.Portal>
     </RadixPopover.Root>
   );
 }

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef } from "react";
+import { useKnownNumberMotion } from "../hooks/motion.js";
 import { cn, Icon, type ComponentTone, type IconName } from "../foundation.js";
 import { PersonLabel } from "./identity.js";
 import { Button, IconButton } from "../primitives/button.js";
@@ -114,7 +115,11 @@ export interface MetricTileProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   delta?: React.ReactNode;
   helperText?: React.ReactNode;
   icon?: IconName;
+  /** Numeric observations may animate in Corbel; formatting never supplies a numeric source. */
+  formatValue?: (value: number) => string;
   progressValue?: number;
+  visual?: React.ReactNode;
+  visualPlacement?: "aside" | "below";
   tone?: MetricTileTone;
   variant?: "default" | "operational";
   selected?: boolean;
@@ -131,6 +136,8 @@ const metricToneClass: Record<MetricTileTone, string> = {
   warning: "warning"
 };
 
+const formatMetricNumber = (value: number) => String(value);
+
 export function MetricTile({
   label,
   value,
@@ -138,6 +145,9 @@ export function MetricTile({
   helperText,
   icon,
   progressValue,
+  formatValue,
+  visual,
+  visualPlacement = "aside",
   tone = "neutral",
   variant = "default",
   selected = false,
@@ -148,12 +158,17 @@ export function MetricTile({
   className,
   ...props
 }: MetricTileProps) {
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const numeric = typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  const format = formatValue ?? formatMetricNumber;
+  useKnownNumberMotion(numberRef, numeric, format);
+  const displayValue = numeric !== undefined ? format(numeric) : value;
   const normalizedProgress = typeof progressValue === "number" ? Math.max(0, Math.min(100, progressValue)) : undefined;
   const progressStyle = normalizedProgress !== undefined ? { "--tl-metric-progress": `${normalizedProgress}%` } as React.CSSProperties : undefined;
   const content = (
     <>
       <span className="tl-metric-tile__icon">
-        {normalizedProgress !== undefined ? (
+        {visual && visualPlacement === "aside" ? visual : normalizedProgress !== undefined ? (
           <span
             aria-label={`${normalizedProgress}%`}
             className="tl-metric-tile__progress-ring"
@@ -166,12 +181,13 @@ export function MetricTile({
         ) : icon ? <Icon name={icon} size="var(--taliya-control-metric-tile-icon-size)" /> : null}
       </span>
       <span className="tl-metric-tile__label">{label}</span>
-      <strong className="tl-metric-tile__value">{value}</strong>
+      <strong className="tl-metric-tile__value"><span ref={numberRef} aria-hidden={numeric !== undefined || undefined}>{displayValue}</span>{numeric !== undefined ? <span className="tl-sr-only">{displayValue}</span> : null}</strong>
       <span className="tl-metric-tile__footer">
         {delta ? <MetaText tone={metricToneClass[tone] as MetaTextProps["tone"]}>{delta}</MetaText> : null}
         {helperText ? <small>{helperText}</small> : null}
         {action}
       </span>
+      {visual && visualPlacement === "below" ? <span className="tl-metric-tile__visual">{visual}</span> : null}
     </>
   );
   const classes = cn(
@@ -179,6 +195,7 @@ export function MetricTile({
     "tl-metric-tile",
     `tl-metric-tile--${tone}`,
     variant !== "default" && `tl-metric-tile--${variant}`,
+    Boolean(visual) && `tl-metric-tile--visual-${visualPlacement}`,
     selected && "tl-card--inverse tl-metric-tile--selected",
     compact && "tl-metric-tile--compact",
     disabled && "tl-card--disabled tl-metric-tile--disabled",

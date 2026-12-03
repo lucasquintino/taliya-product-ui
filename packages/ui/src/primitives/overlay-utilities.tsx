@@ -1,9 +1,11 @@
+import { PortalTheme } from "../theme.js";
 import React from "react";
 import * as RadixPopover from "@radix-ui/react-popover";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 import { cn, Icon, type IconName } from "../foundation.js";
 import { Button, ButtonGroup } from "./button.js";
 import { Modal } from "./modal.js";
+import { useOverlayMotion } from "../hooks/overlay-motion.js";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -65,6 +67,7 @@ export function ConfirmDialog({
 }
 
 export interface TooltipProps {
+  showArrow?: boolean;
   label: React.ReactNode;
   children: React.ReactElement;
   className?: string;
@@ -80,6 +83,7 @@ export interface TooltipProps {
 }
 
 export function Tooltip({
+  showArrow = true,
   label,
   children,
   className,
@@ -107,7 +111,7 @@ export function Tooltip({
     <RadixTooltip.Provider delayDuration={delayDuration}>
       <RadixTooltip.Root defaultOpen={defaultOpen} onOpenChange={onOpenChange} open={open}>
         <RadixTooltip.Trigger asChild>{triggerElement}</RadixTooltip.Trigger>
-        <RadixTooltip.Portal>
+        <RadixTooltip.Portal><PortalTheme>
           <RadixTooltip.Content
             align={align}
             className={cn("tl-tooltip__content", `tl-tooltip__content--${variant}`, className)}
@@ -116,15 +120,16 @@ export function Tooltip({
           >
             {icon ? <Icon name={icon} size={14} /> : null}
             <span>{label}</span>
-            <RadixTooltip.Arrow className="tl-tooltip__arrow" height={7} width={12} />
+            {showArrow ? <RadixTooltip.Arrow className="tl-tooltip__arrow" height={7} width={12} /> : null}
           </RadixTooltip.Content>
-        </RadixTooltip.Portal>
+        </PortalTheme></RadixTooltip.Portal>
       </RadixTooltip.Root>
     </RadixTooltip.Provider>
   );
 }
 
 export interface PopoverProps {
+  ariaLabel?: string;
   trigger: React.ReactNode;
   children: React.ReactNode;
   className?: string;
@@ -143,6 +148,7 @@ export interface PopoverProps {
 }
 
 export function Popover({
+  ariaLabel,
   trigger,
   children,
   className,
@@ -159,6 +165,7 @@ export function Popover({
   showArrow = false,
   sideOffset = 10
 }: PopoverProps) {
+  const motion = useOverlayMotion("popover");
   const triggerElement = React.isValidElement(trigger) ? (
     trigger
   ) : (
@@ -183,8 +190,10 @@ export function Popover({
   return (
     <RadixPopover.Root defaultOpen={defaultOpen} onOpenChange={onOpenChange} open={open}>
       <RadixPopover.Trigger asChild>{triggerElement}</RadixPopover.Trigger>
-      <RadixPopover.Portal>
+      <RadixPopover.Portal><PortalTheme>
         <RadixPopover.Content
+          ref={motion}
+          aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
           align={align}
           className={cn("tl-popover__content", `tl-popover__content--${width}`, className)}
           onEscapeKeyDown={(event) => {
@@ -199,7 +208,7 @@ export function Popover({
           {content}
           {showArrow ? <RadixPopover.Arrow className="tl-popover__arrow" height={8} width={14} /> : null}
         </RadixPopover.Content>
-      </RadixPopover.Portal>
+      </PortalTheme></RadixPopover.Portal>
     </RadixPopover.Root>
   );
 }

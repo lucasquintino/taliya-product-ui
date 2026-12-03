@@ -1206,6 +1206,65 @@
 .tl-chart-panel__line .tl-chart-panel__line-secondary {
   stroke: var(--taliya-chart-series-2);
 }
+.tl-chart-panel__line path.tl-chart-panel__series { fill: none; stroke: var(--taliya-chart-series-1); stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--taliya-chart-line-series-stroke-width); }
+.tl-chart-panel__line path.tl-chart-panel__series--comparison { stroke: var(--taliya-chart-series-2); stroke-dasharray: var(--taliya-chart-line-comparison-dash); }
+.tl-chart-panel__bar, .tl-chart-panel__point { fill: var(--taliya-chart-series-1); }
+.tl-chart-panel__bar--comparison { fill: var(--taliya-chart-series-2); }
+.tl-chart-panel__heat-0 { background: var(--taliya-chart-heatmap-0); }
+.tl-chart-panel__heat-missing { background: transparent; border: var(--taliya-border-width-default) dashed var(--taliya-border-color-default); }
+.tl-chart-panel__funnel > span { background: transparent; display: grid; gap: var(--taliya-space-1); grid-template-columns: minmax(0, 1fr) auto; padding: 0; width: 100%; }
+.tl-chart-panel__funnel > span > i { background: var(--taliya-chart-series-1); border-radius: var(--taliya-radius-full); display: block; grid-column: 1 / -1; height: var(--taliya-space-3); }
+.tl-chart-panel__ranking > button, .tl-chart-panel__funnel > button { appearance: none; background: transparent; border: 0; border-radius: var(--taliya-radius-control); color: inherit; cursor: pointer; display: grid; font: inherit; padding: 0; text-align: left; width: 100%; }
+.tl-chart-panel__ranking > button { align-items: center; gap: var(--taliya-chart-bar-gap); grid-template-columns: var(--taliya-chart-ranking-columns); }
+.tl-chart-panel__funnel > button { align-items: center; gap: var(--taliya-space-1); grid-template-columns: minmax(0, 1fr) auto; }
+.tl-chart-panel__funnel > button > i { background: var(--taliya-chart-series-1); border-radius: var(--taliya-radius-full); grid-column: 1 / -1; height: var(--taliya-space-3); }
+.tl-chart-panel__ranking > button:focus-visible, .tl-chart-panel__funnel > button:focus-visible { outline: var(--taliya-focus-ring-width) solid var(--taliya-focus-ring-color); outline-offset: var(--taliya-focus-ring-offset); }
+.tl-chart-panel__ranking > button:hover, .tl-chart-panel__funnel > button:hover { background: var(--taliya-surface-control-hover); }
+.tl-chart-panel__data { color: var(--taliya-color-text-secondary); font-size: var(--taliya-type-chart-label-size); overflow-x: auto; }
+.tl-chart-panel__data summary { cursor: pointer; padding-block: var(--taliya-space-2); }
+.tl-chart-panel__data table { border-collapse: collapse; text-align: left; width: 100%; }
+.tl-chart-panel__data th, .tl-chart-panel__data td { border-bottom: var(--taliya-border-width-default) solid var(--taliya-border-color-subtle); padding: var(--taliya-space-2) var(--taliya-space-3); }
+.tl-chart-plot { height: var(--taliya-chart-line-height); min-width: 0; position: relative; touch-action: pan-y; }
+.tl-chart-plot > svg { display: block; height: 100%; overflow: visible; width: 100%; }
+.tl-chart-plot:focus-visible { border-radius: var(--taliya-radius-control); outline: var(--taliya-focus-ring-width) solid var(--taliya-focus-ring-color); outline-offset: var(--taliya-focus-ring-offset); }
+.tl-chart-plot__grid line { stroke: var(--taliya-chart-grid); stroke-width: var(--taliya-chart-line-grid-stroke-width); }
+.tl-chart-plot__grid text, .tl-chart-plot__labels text { fill: var(--taliya-color-text-muted); font-family: var(--taliya-type-font-primary); font-size: var(--taliya-type-small-size); }
+.tl-chart-plot__labels text[data-active="true"] { fill: var(--taliya-color-text-primary); font-weight: var(--taliya-type-body-strong-weight); }
+.tl-chart-plot__series { fill: none; stroke: var(--taliya-chart-series-1); stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--taliya-chart-line-series-stroke-width); }
+.tl-chart-plot__series--comparison { stroke: var(--taliya-color-text-muted); stroke-dasharray: var(--taliya-chart-line-comparison-dash); }
+.tl-chart-plot__series--forecast { stroke-dasharray: var(--taliya-chart-line-comparison-dash); }
+.tl-chart-plot__gradient-start { stop-color: var(--taliya-chart-series-1); stop-opacity: var(--taliya-chart-area-opacity); }
+.tl-chart-plot__gradient-end { stop-color: var(--taliya-chart-series-1); stop-opacity: 0; }
+.tl-chart-plot__area { stroke: none; }
+.tl-chart-plot__bar { fill: var(--taliya-chart-series-1); rx: var(--taliya-chart-bar-radius); }
+.tl-chart-plot__bar--comparison { fill: var(--taliya-chart-series-2); }
+.tl-chart-plot__bar[data-forecast="true"] { stroke: var(--taliya-color-text-muted); stroke-dasharray: var(--taliya-chart-line-comparison-dash); }
+.tl-chart-plot__isolated-point { fill: var(--taliya-chart-series-1); }
+.tl-chart-plot__isolated-point--comparison { fill: var(--taliya-chart-series-2); }
+.tl-chart-plot__hatch { fill: none; stroke: var(--taliya-color-text-muted); stroke-width: var(--taliya-chart-line-grid-stroke-width); }
+.tl-chart-plot__inspection line { stroke: var(--taliya-color-text-muted); stroke-dasharray: var(--taliya-chart-line-comparison-dash); }
+.tl-chart-plot__inspection circle { fill: var(--taliya-surface-glass-strong); stroke: var(--taliya-chart-series-1); stroke-width: var(--taliya-chart-line-series-stroke-width); }
+.tl-chart-plot__tooltip { background: var(--taliya-surface-ink-button); border-radius: var(--taliya-radius-control); box-shadow: var(--taliya-shadow-overlay); box-sizing: border-box; color: var(--taliya-color-text-on-ink); display: grid; font-family: var(--taliya-type-font-primary); font-size: var(--taliya-type-caption-size); gap: var(--taliya-space-2); max-width: min(var(--taliya-chart-tooltip-width), calc(100% - var(--taliya-space-4))); overflow-wrap: anywhere; padding: var(--taliya-space-3); position: absolute; transform: translateX(-50%); width: max-content; z-index: var(--taliya-control-selection-bar-layer); }
+.tl-chart-plot__tooltip b { min-width: 0; }
+.tl-chart-plot__tooltip > span { align-items: baseline; display: flex; gap: var(--taliya-space-5); justify-content: space-between; }
+.tl-chart-plot__tooltip button { background: transparent; border: 0; color: inherit; cursor: pointer; font: inherit; padding: var(--taliya-space-1) 0; text-align: left; text-decoration: underline; }
+.tl-chart-panel__header .tl-chart-panel__value { font-size: var(--taliya-type-profile-value-size); font-weight: var(--taliya-type-body-strong-weight); line-height: var(--taliya-type-chart-value-line-height); margin-top: var(--taliya-space-1); }
+.tl-chart-panel__header .tl-chart-panel__controls { align-items: center; display: flex; flex-wrap: wrap; gap: var(--taliya-space-4); justify-content: end; }
+.tl-chart-panel .tl-chart-panel__series-labels { display:flex; flex-wrap:wrap; gap:var(--taliya-space-4); }
+.tl-chart-panel .tl-chart-panel__series-labels > span { align-items:center; display:inline-flex; gap:var(--taliya-space-2); }
+.tl-chart-panel__series-labels i { background:var(--taliya-chart-series-1); flex:none; height:var(--taliya-border-width-strong); width:var(--taliya-space-4); }
+.tl-chart-panel__series-labels [data-comparison] i { background:var(--taliya-color-text-muted); }
+.tl-flow-node.tl-flow-node--corbel { align-items:center; background:var(--taliya-surface-glass-strong); border:var(--taliya-border-width-default) solid var(--taliya-border-color-strong); border-radius:var(--taliya-radius-control); box-shadow:none; box-sizing:border-box; color:var(--taliya-color-text-primary); display:flex; gap:var(--taliya-space-3); height:auto; min-height:0; min-width:0; padding:var(--taliya-space-3) var(--taliya-space-2) var(--taliya-space-3) var(--taliya-space-3); width:100%; }
+.tl-flow-node--corbel .tl-flow-node__icon { background:var(--taliya-surface-segmented); border-radius:var(--taliya-radius-chip); flex:none; height:var(--taliya-control-workflow-icon-size); width:var(--taliya-control-workflow-icon-size); }
+.tl-flow-node--corbel .tl-flow-node__select { appearance:none; background:transparent; border:0; color:inherit; cursor:pointer; display:grid; flex:1; font:inherit; gap:var(--taliya-space-half); min-width:0; padding:0; text-align:left; }
+.tl-flow-node--corbel .tl-flow-node__select:disabled { cursor:default; opacity:1; }
+.tl-flow-node--corbel .tl-flow-node__select small { color:var(--taliya-color-text-muted); font-size:var(--taliya-type-caption-size); }
+.tl-flow-node--corbel .tl-flow-node__select strong { font-size:var(--taliya-type-body-size); font-weight:var(--taliya-type-body-strong-weight); overflow-wrap:anywhere; }
+.tl-flow-node--corbel .tl-flow-node__actions:empty { display:none; }
+.tl-flow-node--corbel.tl-flow-node--selected { outline:var(--taliya-border-width-strong) solid var(--taliya-border-color-strong); outline-offset:var(--taliya-space-half); }
+.tl-flow-node--corbel .tl-flow-node__select:focus-visible { outline:var(--taliya-focus-ring-width) solid var(--taliya-focus-ring-color); outline-offset:var(--taliya-focus-ring-offset); }
+[data-taliya-theme="corbel"] .tl-chart-panel { background: var(--taliya-surface-glass); border-color: var(--taliya-surface-glass-rim); border-radius: var(--taliya-radius-card); padding: var(--taliya-space-5); }
+[data-taliya-theme="corbel"] .tl-chart-panel__header strong { font-size: var(--taliya-type-section-title-size); font-weight: var(--taliya-type-body-strong-weight); }
 
 .tl-chart-panel__bars {
   align-items: end;
@@ -3149,3 +3208,7 @@ button.tl-relationship-card {
     grid-template-columns: 1fr;
   }
 }
+
+/* Corbel automations .au-node__input: 30px, inline label with actions hidden. */
+.tl-flow-node--corbel[data-editing] .tl-input-shell { height:var(--taliya-control-workflow-label-height); min-height:var(--taliya-control-workflow-label-height); padding-inline:var(--taliya-space-2); }
+.tl-flow-node--corbel[data-editing] .tl-input { font-weight:var(--taliya-type-body-strong-weight); }

@@ -1,6 +1,20 @@
 import type { TokenRecord } from "./types.js";
 
 export const typeTokens = {
+  "type.chart-value.line-height": "1.1",
+  "type.inbox-identity.size": "17px",
+  "type.field.touch-size": "16px",
+  "type.metric-value.compact-size": "22px",
+  "type.metric-value.compact-line-height": "24.2px",
+  "type.profile-title.size": "26px",
+  "type.profile-value.size": "34px",
+  "type.metric-value.size": "26px",
+  "type.metric-value.line-height": "28.6px",
+  "type.metric-label.size": "12.5px",
+  "type.metric-label.line-height": "18.125px",
+  "type.dialog-title.size": "20px",
+  "type.dialog-title.line-height": "26px",
+  "type.dialog-title.weight": "700",
   "type.font.primary": "Lufga, Avenir Next, Satoshi, Inter, ui-sans-serif, system-ui, sans-serif",
   "type.display.size": "72px",
   "type.display.line-height": "80px",

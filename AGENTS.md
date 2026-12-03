@@ -2,6 +2,12 @@
 
 <INSTRUCTIONS>
 <!-- SPECKIT START -->
+## Migração Corbel — execução autorizada vigente
+
+Para o escopo Corbel → Taliya UI → Internal, prevalece o pedido atual de Lucas em 25/10/2026 e o [contrato de incorporação](specs/006-engineering-quality-hardening/consumer-changes/corbel-source-incorporation.md): quatro entregas completas, sem complexidade desnecessária, tarefas fragmentadas ou testes exagerados. As três primeiras entregas são na biblioteca; adoção no Internal depois. Esse escopo já está autorizado; não inferir nova confirmação de implementação a partir das restrições históricas abaixo.
+
+Neste escopo, implementar componentes relacionados em conjunto. A matriz de 48 famílias é cobertura, não 48 ciclos. As exigências antigas da skill de um componente por ciclo, story/contrato para cada helper/slot e suites/builds completos por componente/família são substituídas por comparação da composição, stories existentes (novas para componentes reutilizáveis independentes), testes por risco e verificações consolidadas por entrega/candidato final. Reusar provas ainda válidas; não criar camadas, dependências ou documentação por rotina. Preservar APIs úteis, tokens oficiais, estados, acessibilidade, fidelidade visual e fronteiras de domínio; teste verde não comprova aceite humano. Gates/baselines e tarefas históricas da Spec006 não são reescritos por esta migração.
+
 Current feature plan: `specs/006-engineering-quality-hardening/plan.md`.
 
 This project is the standalone Taliya Product UI library for the future SaaS/CRM. It is not the landing project and must not import from or depend on `agentes-landing-system`.

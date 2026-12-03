@@ -59,6 +59,7 @@ export interface CrmWorklistTableProps<T extends { id: string }> extends Omit<Re
   };
   onRowSelect?: (row: T) => void;
   onSelectionChange?: (rowId: string, selected: boolean) => void;
+  onSelectAll?: (rowIds: string[], selected: boolean) => void;
   pageSizeLabel?: string;
   pagination?: CrmWorklistTablePagination;
   rowActions?: (row: T) => React.ReactNode;
@@ -96,6 +97,7 @@ export function CrmWorklistTable<T extends { id: string }>({
   mobileLayout,
   onRowSelect,
   onSelectionChange,
+  onSelectAll,
   pageSizeLabel,
   pagination,
   rowActions,
@@ -174,6 +176,8 @@ export function CrmWorklistTable<T extends { id: string }>({
             density="dense"
             minWidth={minTableWidth}
             selectable={selectable}
+            onSelectAll={onSelectAll}
+            selectionDisabled={controlsDisabled}
             onRowClick={(row) => {
               if (!controlsDisabled) onRowSelect?.(row);
             }}

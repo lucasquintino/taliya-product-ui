@@ -2,6 +2,8 @@
 @import "./styles/controls.css";
 @import "./styles/patterns.css";
 @import "./styles/data-and-overlays.css";
+@import "./styles/corbel.css";
+@import "./styles/compact-visualizations.css";
 
 @media (prefers-reduced-motion: reduce) {
   *,

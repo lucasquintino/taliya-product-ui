@@ -1,4 +1,14 @@
 /** Modular inbox, drawer, agent, and operational pattern facade. */
+export * from "./global-tools.js";
+export * from "./provider-catalog.js";
+export * from "./account-settings.js";
+export * from "./billing-overview.js";
+export * from "./help-center.js";
+export * from "./feedback-workspace.js";
+export * from "./campaign-workspace.js";
+export * from "./campaign-editor.js";
+export * from "./workflow-workspace.js";
+export * from "./record-profile.js";
 export * from "./conversation-list.js";
 export * from "./conversation-thread.js";
 export * from "./composer-and-handoff.js";

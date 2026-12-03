@@ -53,6 +53,7 @@ export interface CrmShellNavItem {
   description?: string;
   active?: boolean;
   disabled?: boolean;
+  count?: React.ReactNode;
 }
 
 export interface CrmShellSidebarItem {
